@@ -93,7 +93,8 @@ class MongoWriter:
     """NDJSON in MongoDB Extended JSON (relaxed), loadable with mongoimport.
 
     products embed specs and stock, customers embed addresses, and orders embed items,
-    payment and shipment, the read-optimised document model planned for MongoDB.
+    payment and shipment. Shared entities (products, suppliers, customers) are referenced by
+    id, so every collection holds the same information as the 12 tables, nothing more.
     """
 
     def __init__(self, directory):
@@ -101,7 +102,7 @@ class MongoWriter:
         self.dir.mkdir(parents=True, exist_ok=True)
         self.files = {
             name: open(self.dir / f"{name}.ndjson", "w", encoding="utf-8", buffering=BUFFER)
-            for name in ("products", "customers", "orders")
+            for name in ("suppliers", "products", "customers", "orders")
         }
         self.encode = json.JSONEncoder(ensure_ascii=False, separators=(",", ":")).encode
 
@@ -111,15 +112,14 @@ class MongoWriter:
     def catalog(self, cat):
         categories = dict(cat.categories)
         brands = {i: name for i, name, _ in cat.brands}
-        suppliers = {s[0]: s[1] for s in cat.suppliers}
+        for sid, name, email, country in cat.suppliers:
+            self._write("suppliers", {"_id": sid, "name": name, "email": email, "country": country})
         stock = {}
         for product_id, supplier_id, warehouse, quantity, updated in cat.inventory:
             stock.setdefault(product_id, []).append({
-                "supplier_id": supplier_id, "supplier": suppliers[supplier_id], "warehouse": warehouse,
-                "quantity": quantity, "updated_at": mongo_date(updated),
+                "supplier_id": supplier_id, "warehouse": warehouse, "quantity": quantity,
+                "updated_at": mongo_date(updated),
             })
-        # Kept for embedding product name and category into order items.
-        self.products = {p.id: (p.name, categories[p.category_id]) for p in cat.products}
         for p in cat.products:
             self._write("products", {
                 "_id": p.id, "sku": p.sku, "name": p.name,
@@ -147,8 +147,7 @@ class MongoWriter:
             "_id": oid, "customer_id": customer_id, "address_id": address_id, "status": status,
             "total_amount": total / 100, "created_at": mongo_date(created),
             "items": [
-                {"item_id": i[0], "product_id": i[2], "name": self.products[i[2]][0],
-                 "category": self.products[i[2]][1], "quantity": i[3], "unit_price": i[4] / 100}
+                {"item_id": i[0], "product_id": i[2], "quantity": i[3], "unit_price": i[4] / 100}
                 for i in items
             ],
             "payment": {"payment_id": payment[0], "method": payment[2], "status": payment[3],
@@ -179,23 +178,35 @@ def neo4j_type(values):
 class Neo4jWriter:
     """CSV in neo4j-admin import format: data files without headers plus *_header.csv files.
 
-    Products get their category as an extra label (e.g. Product;CPU) and their specs as
-    typed properties. COMPATIBLE_WITH links CPUs and RAM to motherboards with a matching
-    socket or memory type.
+    Every table row becomes a node or a relationship, so the graph holds the same information
+    as the 12 tables. Order items are CONTAINS relationships and inventory rows STOCKED_BY
+    relationships, both carrying their columns. Products get their category as an extra label
+    (e.g. Product;CPU) and their specs as typed properties. COMPATIBLE_WITH links CPUs and RAM
+    to motherboards with a matching socket or memory type (derived from the specs).
     """
 
     NODES = {
         "customers": ["customerId:ID(Customer)", "first_name", "last_name", "email", "phone", "created_at:datetime"],
-        "orders": ["orderId:ID(Order)", "status", "total_amount:float", "created_at:datetime", "payment_method",
-                   "payment_status", "paid_at:datetime", "carrier", "shipped_at:datetime", "delivered_at:datetime"],
+        "addresses": ["addressId:ID(Address)", "street", "city", "postal_code", "country", "is_default:boolean"],
         "categories": ["categoryId:ID(Category)", "name"],
         "brands": ["brandId:ID(Brand)", "name", "country"],
+        "suppliers": ["supplierId:ID(Supplier)", "name", "email", "country"],
+        "orders": ["orderId:ID(Order)", "status", "total_amount:float", "created_at:datetime"],
+        "payments": ["paymentId:ID(Payment)", "method", "status", "amount:float", "paid_at:datetime"],
+        "shipments": ["shipmentId:ID(Shipment)", "carrier", "tracking_number", "shipped_at:datetime",
+                      "delivered_at:datetime"],
     }
     RELATIONSHIPS = {
+        "has_address": [":START_ID(Customer)", ":END_ID(Address)"],
         "placed": [":START_ID(Customer)", ":END_ID(Order)"],
-        "contains": [":START_ID(Order)", ":END_ID(Product)", "quantity:int", "unit_price:float"],
+        "ships_to": [":START_ID(Order)", ":END_ID(Address)"],
+        "contains": [":START_ID(Order)", ":END_ID(Product)", "itemId:int", "quantity:int", "unit_price:float"],
+        "has_payment": [":START_ID(Order)", ":END_ID(Payment)"],
+        "has_shipment": [":START_ID(Order)", ":END_ID(Shipment)"],
         "belongs_to": [":START_ID(Product)", ":END_ID(Category)"],
         "made_by": [":START_ID(Product)", ":END_ID(Brand)"],
+        "stocked_by": [":START_ID(Product)", ":END_ID(Supplier)", "warehouse", "quantity:int",
+                       "updated_at:datetime"],
         "compatible_with": [":START_ID(Product)", ":END_ID(Product)", "via"],
     }
 
@@ -213,6 +224,8 @@ class Neo4jWriter:
         categories = dict(cat.categories)
         self.w["categories"].writerows(cat.categories)
         self.w["brands"].writerows(cat.brands)
+        self.w["suppliers"].writerows(cat.suppliers)
+        self.w["stocked_by"].writerows(cat.inventory)
 
         spec_values = {}
         for p in cat.products:
@@ -249,14 +262,21 @@ class Neo4jWriter:
 
     def customer(self, customer, addresses):
         self.w["customers"].writerow(customer)
+        for a in addresses:
+            self.w["addresses"].writerow((a[0], *a[2:6], self._value(a[6])))
+            self.w["has_address"].writerow((a[1], a[0]))
 
     def order(self, order, items, payment, shipment):
-        oid, customer_id, _, status, total, created = order
-        carrier, shipped, delivered = (shipment[2], shipment[4], shipment[5]) if shipment else (None, None, None)
-        self.w["orders"].writerow((oid, status, total / 100, created, payment[2], payment[3], payment[5],
-                                   carrier, shipped, delivered))
+        oid, customer_id, address_id, status, total, created = order
+        self.w["orders"].writerow((oid, status, total / 100, created))
         self.w["placed"].writerow((customer_id, oid))
-        self.w["contains"].writerows((oid, i[2], i[3], i[4] / 100) for i in items)
+        self.w["ships_to"].writerow((oid, address_id))
+        self.w["contains"].writerows((oid, i[2], i[0], i[3], i[4] / 100) for i in items)
+        self.w["payments"].writerow((payment[0], *payment[2:4], payment[4] / 100, payment[5]))
+        self.w["has_payment"].writerow((oid, payment[0]))
+        if shipment:
+            self.w["shipments"].writerow((shipment[0], *shipment[2:]))
+            self.w["has_shipment"].writerow((oid, shipment[0]))
 
     def close(self):
         self.out.close()

@@ -59,6 +59,17 @@ Besides `scenarios.py`, an engine folder may have `semistructured.py` (`prepare(
 scenarios) and `indexes.py` (`INDEXES`, `create()`, `drop()`, `explain()`, `MARKERS`); the
 runner uses them when present.
 
+## Same data in every engine
+
+```bash
+python -m benchmark.counts --size s                       # all engines
+python -m benchmark.counts --size s --engine neo4j,mongodb
+```
+
+Prints rows per table for every engine next to the generator's CSV row counts and exits 1 on a
+mismatch. Each `databases/<engine>/load.py` has an `entity_counts(conn)` that maps its model back to
+the 12 tables (see "Same data in every engine" in [`docs/scenarios.md`](../docs/scenarios.md)).
+
 ## Method
 
 - Every write scenario undoes itself in `cleanup` (temp ids, snapshot / restore), so every run

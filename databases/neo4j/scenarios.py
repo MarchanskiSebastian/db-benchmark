@@ -11,7 +11,7 @@ import sys
 import time
 from collections import namedtuple
 
-from load import connect
+from load import ID_PROPERTIES, connect
 
 TEMP = 900_000_000
 NOW = "2026-06-30T12:00:00"
@@ -32,9 +32,8 @@ def write(driver, query, **params):
 
 
 def purge_temp(driver, params=None):
-    for label, prop in (("Order", "orderId"), ("Customer", "customerId"), ("Product", "productId")):
-        write(driver, f"MATCH (n:{label}) WHERE n.{prop} >= $temp DETACH DELETE n", temp=TEMP)
-    write(driver, "MATCH (a:Address) DETACH DELETE a")
+    for label in ("Order", "Payment", "Shipment", "Customer", "Address", "Product"):
+        write(driver, f"MATCH (n:{label}) WHERE n.{ID_PROPERTIES[label]} >= $temp DETACH DELETE n", temp=TEMP)
 
 
 def create_customers(driver, first_id, count, last_name="User", created_at=NOW, tag="c"):
@@ -45,33 +44,41 @@ def create_customers(driver, first_id, count, last_name="User", created_at=NOW, 
                  first=first_id, count=count, last_name=last_name, created_at=created_at, tag=tag)
 
 
-def create_orders(driver, first_id, count, customer_id, product_ids, created_at, shipped_at=None):
-    """Orders with one CONTAINS per product (quantity 1, current price) and payment properties."""
-    return write(driver, "MATCH (c:Customer {customerId: $customer_id}) "
+def create_orders(driver, first_id, count, customer_id, address_id, product_ids, created_at, shipped_at=None):
+    """Orders with one CONTAINS per product (quantity 1, current price), a payment and optionally a shipment.
+
+    Item, payment and shipment ids follow the SQL engines (payment and shipment id = order id).
+    """
+    return write(driver, "MATCH (c:Customer {customerId: $customer_id}), (a:Address {addressId: $address_id}) "
                          "MATCH (p:Product) WHERE p.productId IN $product_ids "
-                         "WITH c, collect(p) AS products, sum(p.price) AS total "
+                         "WITH c, a, p ORDER BY p.productId "
+                         "WITH c, a, collect(p) AS products, sum(p.price) AS total "
                          "UNWIND range($first, $first + $count - 1) AS id "
                          "CREATE (c)-[:PLACED]->(o:Order {orderId: id, total_amount: total, "
                          "  status: CASE WHEN $shipped_at IS NULL THEN 'paid' ELSE 'shipped' END, "
-                         "  created_at: datetime($created_at), payment_method: 'credit_card', "
-                         "  payment_status: 'completed', paid_at: datetime($created_at), "
-                         "  carrier: CASE WHEN $shipped_at IS NULL THEN null ELSE 'UPS' END, "
-                         "  shipped_at: datetime($shipped_at)}) "
-                         "WITH o, products UNWIND products AS p "
-                         "CREATE (o)-[:CONTAINS {quantity: 1, unit_price: p.price}]->(p)",
-                 first=first_id, count=count, customer_id=customer_id, product_ids=product_ids,
-                 created_at=created_at, shipped_at=shipped_at)
+                         "  created_at: datetime($created_at)})-[:SHIPS_TO]->(a) "
+                         "CREATE (o)-[:HAS_PAYMENT]->(:Payment {paymentId: id, method: 'credit_card', "
+                         "  status: 'completed', amount: total, paid_at: datetime($created_at)}) "
+                         "FOREACH (_ IN CASE WHEN $shipped_at IS NULL THEN [] ELSE [1] END | "
+                         "  CREATE (o)-[:HAS_SHIPMENT]->(:Shipment {shipmentId: id, carrier: 'UPS', "
+                         "    tracking_number: 'BENCH' + toString(id), shipped_at: datetime($shipped_at)})) "
+                         "WITH o, id, products UNWIND range(0, size(products) - 1) AS n "
+                         "WITH o, products[n] AS p, $temp + (id - $temp) * size(products) + n AS item_id "
+                         "CREATE (o)-[:CONTAINS {itemId: item_id, quantity: 1, unit_price: p.price}]->(p)",
+                 first=first_id, count=count, customer_id=customer_id, address_id=address_id,
+                 product_ids=product_ids, created_at=created_at, shipped_at=shipped_at, temp=TEMP)
 
 
-def create_product(driver, product_id, category, brand, specs, stock=None):
+def create_product(driver, product_id, category, brand, specs, suppliers=()):
     # Category doubles as a label (Product:GPU), as in the import.
     return write(driver, "MATCH (c:Category {name: $category}), (b:Brand {name: $brand}) "
                          f"CREATE (p:Product:{category} {{productId: $id, sku: 'BENCH-' + toString($id), "
-                         "  name: $brand + ' Benchmark ' + $category, price: 699.99, release_date: date('2026-06-01'), "
-                         "  stock: $stock}) "
+                         "  name: $brand + ' Benchmark ' + $category, price: 699.99, release_date: date('2026-06-01')}) "
                          "SET p += $specs "
-                         "CREATE (p)-[:BELONGS_TO]->(c), (p)-[:MADE_BY]->(b)",
-                 id=product_id, category=category, brand=brand, specs=specs, stock=stock)
+                         "CREATE (p)-[:BELONGS_TO]->(c), (p)-[:MADE_BY]->(b) "
+                         "WITH p UNWIND $suppliers AS sid MATCH (s:Supplier {supplierId: sid}) "
+                         "CREATE (p)-[:STOCKED_BY {warehouse: 'Reno NV', quantity: 10, updated_at: datetime($now)}]->(s)",
+                 id=product_id, category=category, brand=brand, specs=specs, suppliers=list(suppliers), now=NOW)
 
 
 GPU_SPECS = {"chipset": "GeForce RTX 5070 Ti", "gpu_vendor": "NVIDIA", "vram_gb": 16,
@@ -89,7 +96,8 @@ def c2(driver, p):
 
 
 def c3(driver, p):
-    return create_orders(driver, p["order_id"], 1, p["customer_id"], p["product_ids"], p["created_at"])
+    return create_orders(driver, p["order_id"], 1, p["customer_id"], p["address_id"], p["product_ids"],
+                         p["created_at"])
 
 
 def c4(driver, p):
@@ -97,7 +105,8 @@ def c4(driver, p):
 
 
 def c5(driver, p):
-    return create_orders(driver, p["first_id"], p["count"], p["customer_id"], p["product_ids"], p["created_at"])
+    return create_orders(driver, p["first_id"], p["count"], p["customer_id"], p["address_id"], p["product_ids"],
+                         p["created_at"])
 
 
 def c6(driver, p):
@@ -138,7 +147,7 @@ def r4(driver, p):
 def r5(driver, p):
     return read(driver, "MATCH (:Customer {customerId: $customer_id})-[:PLACED]->(o:Order)-[c:CONTAINS]->(p:Product) "
                         "RETURN o.orderId AS id, o.created_at AS created_at, o.status, o.total_amount, "
-                        "p.productId, p.name, c.quantity, c.unit_price ORDER BY created_at DESC, id, p.productId",
+                        "p.productId, p.name, c.quantity, c.unit_price ORDER BY created_at DESC, id, c.itemId",
                 **p)
 
 
@@ -194,19 +203,26 @@ def u3_cleanup(driver, p):
     write(driver, f"MATCH (p:Product {{productId: $id}}) SET p.{p['name']} = $value", id=p["product_id"], value=p["old"])
 
 
+ORDER_STOCK = "MATCH (:Order {orderId: $order_id})-[c:CONTAINS]->(p:Product)-[s:STOCKED_BY]->(sup:Supplier) "
+
+
 def u4_setup(driver, p):
-    rows = read(driver, "MATCH (:Order {orderId: $order_id})-[:CONTAINS]->(p:Product) "
-                        "RETURN p.productId AS id, p.stock AS stock", **p)
+    rows = read(driver, ORDER_STOCK + "RETURN p.productId AS product, sup.supplierId AS supplier, s.quantity AS quantity",
+                **p)
     return {**p, "old": [dict(r) for r in rows]}
 
 
 def u4(driver, p):
-    return write(driver, "MATCH (:Order {orderId: $order_id})-[c:CONTAINS]->(p:Product) "
-                         "SET p.stock = CASE WHEN p.stock > c.quantity THEN p.stock - c.quantity ELSE 0 END", **p)
+    # One statement is one transaction; per item, only the lowest-id supplier's stock changes.
+    return write(driver, ORDER_STOCK + "WITH c, s ORDER BY sup.supplierId "
+                         "WITH c, collect(s)[0] AS s "
+                         "SET s.quantity = CASE WHEN s.quantity > c.quantity THEN s.quantity - c.quantity ELSE 0 END",
+                 **p)
 
 
 def u4_cleanup(driver, p):
-    write(driver, "UNWIND $rows AS r MATCH (p:Product {productId: r.id}) SET p.stock = r.stock", rows=p["old"])
+    write(driver, "UNWIND $rows AS r MATCH (:Product {productId: r.product})-[s:STOCKED_BY]->"
+                  "(:Supplier {supplierId: r.supplier}) SET s.quantity = r.quantity", rows=p["old"])
 
 
 def u5_setup(driver, p):
@@ -214,13 +230,15 @@ def u5_setup(driver, p):
 
 
 def u5(driver, p):
-    return write(driver, "MATCH (o:Order {orderId: $order_id}) SET o.status = 'shipped', o.carrier = $carrier, "
-                         "o.tracking_number = 'BENCH' + toString($order_id), o.shipped_at = datetime($shipped_at)", **p)
+    return write(driver, "MATCH (o:Order {orderId: $order_id}) SET o.status = 'shipped' "
+                         "CREATE (o)-[:HAS_SHIPMENT]->(:Shipment {shipmentId: $temp, carrier: $carrier, "
+                         "  tracking_number: 'BENCH' + toString($order_id), shipped_at: datetime($shipped_at)})",
+                 temp=TEMP, **p)
 
 
 def u5_cleanup(driver, p):
-    write(driver, "MATCH (o:Order {orderId: $order_id}) SET o.status = 'paid' "
-                  "REMOVE o.carrier, o.tracking_number, o.shipped_at", order_id=p["order_id"])
+    write(driver, "MATCH (s:Shipment {shipmentId: $temp}) DETACH DELETE s", temp=TEMP)
+    write(driver, "MATCH (o:Order {orderId: $order_id}) SET o.status = 'paid'", order_id=p["order_id"])
 
 
 def u6_setup(driver, p):
@@ -231,12 +249,14 @@ def u6_setup(driver, p):
 
 def u6(driver, p):
     return write(driver, "MATCH (o:Order {status: 'pending'}) WHERE o.created_at < datetime($before) "
-                         "SET o.status = 'cancelled', o.payment_status = 'refunded'", before=p["before"])
+                         "SET o.status = 'cancelled' "
+                         "WITH o MATCH (o)-[:HAS_PAYMENT]->(pay:Payment) SET pay.status = 'refunded'",
+                 before=p["before"])
 
 
 def u6_cleanup(driver, p):
-    write(driver, "UNWIND $ids AS id MATCH (o:Order {orderId: id}) "
-                  "SET o.status = 'pending', o.payment_status = 'pending'", ids=p["old"])
+    write(driver, "UNWIND $ids AS id MATCH (o:Order {orderId: id})-[:HAS_PAYMENT]->(pay:Payment) "
+                  "SET o.status = 'pending', pay.status = 'pending'", ids=p["old"])
 
 
 # Delete: setup creates the victims in the reserved id range, cleanup purges leftovers.
@@ -262,41 +282,47 @@ def d2(driver, p):
 
 def d3_setup(driver, p):
     c6(driver, {"customer_id": p["customer_id"], "address_id": TEMP})
-    create_orders(driver, TEMP, 5, p["customer_id"], [1, 2, 3], NOW, shipped_at="2026-06-30T18:00:00")
+    create_orders(driver, TEMP, 5, p["customer_id"], TEMP, [1, 2, 3], NOW, shipped_at="2026-06-30T18:00:00")
     return p
 
 
 def d3(driver, p):
-    # No FK cascade in a graph: the customer's orders and addresses are deleted explicitly.
+    # No FK cascade in a graph: addresses, orders and their payments and shipments are deleted
+    # explicitly; DETACH DELETE takes the CONTAINS relationships (items) with the orders.
     return write(driver, "MATCH (c:Customer {customerId: $customer_id}) "
-                         "OPTIONAL MATCH (c)-[:PLACED|HAS_ADDRESS]->(n) DETACH DELETE c, n", **p)
+                         "OPTIONAL MATCH (c)-[:PLACED|HAS_ADDRESS]->(n) "
+                         "OPTIONAL MATCH (n:Order)-[:HAS_PAYMENT|HAS_SHIPMENT]->(m) "
+                         "DETACH DELETE c, n, m", **p)
 
 
 def d4_setup(driver, p):
-    create_product(driver, p["product_id"], "GPU", "MSI", GPU_SPECS, stock=20)
+    create_product(driver, p["product_id"], "GPU", "MSI", GPU_SPECS, suppliers=(1, 2))
     return p
 
 
 def d4(driver, p):
+    # Specs are properties; DETACH DELETE takes the STOCKED_BY (inventory) and category / brand links.
     return write(driver, "MATCH (p:Product {productId: $product_id}) DETACH DELETE p", **p)
 
 
 def d5_setup(driver, p):
-    create_orders(driver, TEMP, p["count"], 1, [1, 2], "2019-06-01T00:00:00")
+    create_orders(driver, TEMP, p["count"], 1, 1, [1, 2], "2019-06-01T00:00:00")
     return p
 
 
 def d5(driver, p):
-    return write(driver, "MATCH (o:Order) WHERE o.created_at < datetime($before) DETACH DELETE o", before=p["before"])
+    return write(driver, "MATCH (o:Order) WHERE o.created_at < datetime($before) "
+                         "OPTIONAL MATCH (o)-[:HAS_PAYMENT|HAS_SHIPMENT]->(x) DETACH DELETE o, x", before=p["before"])
 
 
 def d6_setup(driver, p):
-    create_orders(driver, p["order_id"], 1, 1, [1, 2, 3], NOW, shipped_at="2026-06-30T18:00:00")
+    create_orders(driver, p["order_id"], 1, 1, 1, [1, 2, 3], NOW, shipped_at="2026-06-30T18:00:00")
     return p
 
 
 def d6(driver, p):
-    return write(driver, "MATCH (o:Order {orderId: $order_id}) DETACH DELETE o", **p)
+    return write(driver, "MATCH (o:Order {orderId: $order_id}) "
+                         "OPTIONAL MATCH (o)-[:HAS_PAYMENT|HAS_SHIPMENT]->(x) DETACH DELETE o, x", **p)
 
 
 SCENARIOS = {
@@ -339,14 +365,15 @@ SCENARIOS = {
 def fingerprint(driver):
     """Counts and value sums that every scenario's run + cleanup must leave unchanged."""
     labels = read(driver, "MATCH (n) UNWIND labels(n) AS label RETURN label, count(*) AS n ORDER BY label")
-    rels = read(driver, "MATCH ()-[r]->() RETURN type(r) AS type, count(*) AS n, sum(r.unit_price) AS value "
-                        "ORDER BY type")
-    products = read(driver, "MATCH (p:Product) RETURN sum(p.price) AS price, sum(p.stock) AS stock, "
+    rels = read(driver, "MATCH ()-[r]->() RETURN type(r) AS type, count(*) AS n, sum(r.unit_price) AS value, "
+                        "sum(r.quantity) AS quantity ORDER BY type")
+    products = read(driver, "MATCH (p:Product) RETURN sum(p.price) AS price, "
                             "sum(p.boost_clock_ghz) AS boost, count(p.chipset) AS chipsets")
-    orders = read(driver, "MATCH (o:Order) RETURN o.status AS status, o.payment_status AS payment, count(*) AS n, "
-                          "count(o.carrier) AS carriers, count(o.shipped_at) AS shipped, "
-                          "count(o.tracking_number) AS tracking ORDER BY status, payment")
-    return [tuple(map(tuple, (r.values() for r in rows))) for rows in (labels, rels, products, orders)]
+    orders = read(driver, "MATCH (o:Order)-[:HAS_PAYMENT]->(pay:Payment) "
+                          "RETURN o.status AS status, pay.status AS payment, count(*) AS n ORDER BY status, payment")
+    shipments = read(driver, "MATCH (s:Shipment) RETURN count(*) AS n, count(s.tracking_number) AS tracking, "
+                             "max(s.shipmentId) AS max_id")
+    return [tuple(map(tuple, (r.values() for r in rows))) for rows in (labels, rels, products, orders, shipments)]
 
 
 def summary(result):
