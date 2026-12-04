@@ -71,7 +71,13 @@ python -m generator --size s --out data/s --seed 42
 pytest generator/tests
 ```
 
-Benchmark commands will be documented once the runner is implemented.
+Load the dataset into an engine (see `databases/<engine>/README.md`), then run the scenarios
+(details in [`benchmark/README.md`](benchmark/README.md)):
+
+```bash
+python -m benchmark --engine mysql --size s
+pytest benchmark/tests
+```
 
 ## Progress
 
