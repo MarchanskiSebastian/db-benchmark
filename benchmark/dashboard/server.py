@@ -108,11 +108,11 @@ class Dashboard:
 
     def scenarios(self):
         ids = sorted({sid for e in self.engines.values() if e.module for sid in e.module.SCENARIOS},
-                     key=lambda sid: ("CRUD".index(sid[0]), int(sid[1:])))
+                     key=lambda sid: ("CRUD".find(sid[0]) % 5, sid[0], int(sid[1:]) if sid[1:].isdigit() else 0))
         return {
             "engines": [{"name": e.name, "error": e.error} for e in self.engines.values()],
             "scenarios": [{
-                "id": sid, "operation": OPERATIONS[sid[0]],
+                "id": sid, "operation": OPERATIONS.get(sid[0], "other"),
                 "name": self.docs.get(sid, (self.name_from_engines(sid), ""))[0],
                 "description": self.docs.get(sid, ("", ""))[1],
                 "engines": [e.name for e in self.engines.values() if e.module and sid in e.module.SCENARIOS],

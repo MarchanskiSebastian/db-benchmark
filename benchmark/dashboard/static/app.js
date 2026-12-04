@@ -73,7 +73,8 @@ function renderEngines() {
 function renderScenarios() {
   const box = $("#scenarios");
   box.replaceChildren();
-  for (const op of ["create", "read", "update", "delete"]) {
+  const ops = ["create", "read", "update", "delete"];
+  for (const op of [...ops, ...new Set(state.scenarios.map((s) => s.operation).filter((o) => !ops.includes(o)))]) {
     const items = state.scenarios.filter((s) => s.operation === op);
     if (!items.length) continue;
     const groupBox = el("input", { type: "checkbox", checked: true, "data-group": op });
