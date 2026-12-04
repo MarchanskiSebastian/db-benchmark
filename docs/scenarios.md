@@ -75,6 +75,17 @@ are dated 2021-01-01 to 2026-06-30. Temp rows dated before 2020 can't collide wi
 | D5 | Delete old records | Delete all orders created before a date, with their items, payments and shipments. | setup inserts 500 temp orders for customer `1` dated `2019-06-01`, 2 items each; `before=2020-01-01T00:00:00` | temp rows (no real order is that old) |
 | D6 | Delete one order | Delete a single order with its items, payment and shipment. | setup inserts temp order `900000000` like C3 plus a shipment | temp rows |
 
+## Semi-structured (add-on)
+
+Two read scenarios on the category-specific product specs, implemented in
+`databases/<engine>/semistructured.py` with the same contract. Storage and indexes per engine are
+in [`indexing.md`](indexing.md#semi-structured-add-on-j1-j2).
+
+| ID | Name | Description | Parameters | Repeatability |
+|----|------|-------------|------------|---------------|
+| J1 | Spec equality (JSON) | Products whose specs have the given memory type, cheapest first. | `memory_type=GDDR7` | read-only |
+| J2 | Spec range (JSON) | Products whose specs have at least the given VRAM, cheapest first. | `min_vram_gb=12` | read-only |
+
 ## Coverage
 
 | Requirement | Scenario |
