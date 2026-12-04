@@ -31,6 +31,30 @@ Parameters only use values that exist at every size (S–XL) for `--seed 42`: pr
 a CPU (products cycle through categories), customer `1` owns address `1`, and all generated orders
 are dated 2021-01-01 to 2026-06-30. Temp rows dated before 2020 can't collide with real data.
 
+## Same data in every engine
+
+Every engine holds all 12 tables' rows and columns, so timing differences come from the
+engine and its data model, not from one engine storing less. Each model keeps its native form:
+
+| Table | MongoDB | Neo4j |
+|-------|---------|-------|
+| customers, products, orders | documents in `customers`, `products`, `orders` | `Customer`, `Product`, `Order` nodes |
+| categories, brands, suppliers | documents in `categories`, `brands`, `suppliers` | `Category`, `Brand`, `Supplier` nodes |
+| addresses | `customers.addresses[]` | `Address` nodes, `HAS_ADDRESS` from the customer, `SHIPS_TO` from orders |
+| product_attributes | `products.specs` fields | typed `Product` properties |
+| inventory | `products.stock[]` with `supplier_id` | `STOCKED_BY {warehouse, quantity, updated_at}` to `Supplier` |
+| order_items | `orders.items[]` with `product_id` | `CONTAINS {itemId, quantity, unit_price}` to `Product` |
+| payments, shipments | `orders.payment`, `orders.shipment` | `Payment`, `Shipment` nodes via `HAS_PAYMENT`, `HAS_SHIPMENT` |
+
+Rules: references to shared entities (products, suppliers) are ids, not copies, so order items
+don't carry product names and stock entries don't carry supplier names. The only redundancy is
+derived data that is native to a model: category and brand names embedded in MongoDB products
+(14 and 42 immutable lookup values), the category label on Neo4j products and `COMPATIBLE_WITH`
+relationships (computed from the `socket` / `memory_type` specs).
+
+`python -m benchmark.counts --size <size>` checks this on loaded databases: it maps every
+engine's model back to rows per table and compares them with the generator's CSVs.
+
 ## Create
 
 | ID | Name | Description | Parameters | Repeatability |
@@ -75,6 +99,17 @@ are dated 2021-01-01 to 2026-06-30. Temp rows dated before 2020 can't collide wi
 | D5 | Delete old records | Delete all orders created before a date, with their items, payments and shipments. | setup inserts 500 temp orders for customer `1` dated `2019-06-01`, 2 items each; `before=2020-01-01T00:00:00` | temp rows (no real order is that old) |
 | D6 | Delete one order | Delete a single order with its items, payment and shipment. | setup inserts temp order `900000000` like C3 plus a shipment | temp rows |
 
+## Semi-structured (add-on)
+
+Two read scenarios on the category-specific product specs, implemented in
+`databases/<engine>/semistructured.py` with the same contract. Storage and indexes per engine are
+in [`indexing.md`](indexing.md#semi-structured-add-on-j1-j2).
+
+| ID | Name | Description | Parameters | Repeatability |
+|----|------|-------------|------------|---------------|
+| J1 | Spec equality (JSON) | Products whose specs have the given memory type, cheapest first. | `memory_type=GDDR7` | read-only |
+| J2 | Spec range (JSON) | Products whose specs have at least the given VRAM, cheapest first. | `min_vram_gb=12` | read-only |
+
 ## Coverage
 
 | Requirement | Scenario |
@@ -88,5 +123,5 @@ are dated 2021-01-01 to 2026-06-30. Temp rows dated before 2020 can't collide wi
 | update one / bulk by condition / nested attribute / stock after order | U1 / U2 / U3 / U4 |
 | delete one / by condition / cascading / old records | D1 / D2 / D3 / D5 |
 
-`reviews` is not part of the 12-table schema, so the review scenarios of the earlier plan in
-`benchmark/README.md` are replaced by C4–C6 and D4/D6.
+`reviews` is not part of the 12-table schema, so the review scenarios of the earlier plan are
+replaced by C4–C6 and D4/D6.

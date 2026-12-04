@@ -1,6 +1,6 @@
 -- MySQL 8 adaptation of generator/schema.sql.
 -- Primary keys, unique constraints and foreign keys only; secondary indexes come in
--- perf/indexes-explain. InnoDB still creates an index for every foreign key on its own,
+-- indexes.py (index phase). InnoDB still creates an index for every foreign key on its own,
 -- which is unavoidable and documented in databases/mysql/README.md.
 -- DATETIME instead of TIMESTAMP: no 2038 limit and no session time zone conversion.
 

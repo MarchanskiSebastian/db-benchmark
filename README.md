@@ -26,16 +26,18 @@ and interface), so each engine stores them in its natural way:
 ## Scope
 
 - Relational schema with 12 tables
-- CRUD performance tests (24 scenarios, 6 per operation, 3 runs each)
-- Index comparison (before / after)
+- CRUD performance tests (24 scenarios, 6 per operation, 5 runs each)
+- Index comparison (before / after) with a tested hypothesis: [`docs/indexing.md`](docs/indexing.md)
 - `EXPLAIN` / query plan analysis
+- Semi-structured data: JSON spec queries (J1, J2) in every engine
+- Concurrency test (1 / 4 / 16 workers, throughput and p95)
 - Scalability tests at 10k / 500k / 1M / 10M rows in the largest table (sizes S / M / L / XL)
 
 ## Tech stack
 
 - Docker Compose (one stack per engine, identical CPU / memory limits)
 - Python 3: `faker` (data generation), `psycopg2-binary`, `mysql-connector-python`,
-  `pymongo`, `neo4j` (drivers), `pandas` + `matplotlib` (results and charts)
+  `pymongo`, `neo4j` (drivers), `pandas` + `scipy` + `matplotlib` (statistics and charts)
 
 ## Folder structure
 
@@ -82,14 +84,15 @@ pytest benchmark/tests
 
 ## Progress
 
-| Branch                  | Area                                   | Status      |
-|-------------------------|----------------------------------------|-------------|
-| `feat/postgres-setup`   | PostgreSQL container and plan          | In review   |
-| `feat/mysql-setup`      | MySQL container, import, scenarios     | ✅ Done     |
-| `feat/mongodb-setup`    | MongoDB container, import, scenarios   | ✅ Done     |
-| `feat/neo4j-setup`      | Neo4j container, import, scenarios     | ✅ Done     |
-| `feat/data-generator`   | 12-table schema and data generator     | ✅ Done     |
-| `feat/benchmark-runner` | 24 CRUD scenarios and runner           | In review   |
-| indexes                 | Index comparison before / after        | Planned     |
-| scalability             | S / M / L / XL tests                   | Planned     |
-| report                  | Final report and charts                | Planned     |
+| Branch                         | Area                                     | Status  |
+|--------------------------------|------------------------------------------|---------|
+| `feat/data-generator`          | 12-table schema and data generator       | ✅ Done |
+| `feat/postgres-engine`         | PostgreSQL schema, import, scenarios     | ✅ Done |
+| `feat/mysql-setup`             | MySQL container, import, scenarios       | ✅ Done |
+| `feat/mongodb-import-scenarios`| MongoDB replica set, import, scenarios   | ✅ Done |
+| `feat/neo4j-setup`             | Neo4j container, import, scenarios       | ✅ Done |
+| `docs/test-scenarios`          | 24 CRUD scenarios ([`docs/scenarios.md`](docs/scenarios.md)) | ✅ Done |
+| `feat/scenario-runner`         | Shared benchmark runner                  | ✅ Done |
+| indexes                        | Index comparison before / after          | Planned |
+| scalability                    | S / M / L / XL tests                     | Planned |
+| report                         | Final report and charts                  | Planned |

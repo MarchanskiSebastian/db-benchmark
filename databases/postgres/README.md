@@ -32,7 +32,7 @@ official image; with a regular user the load still works, with the checks on.
 
 - [`schema.sql`](schema.sql) is the reference DDL of [`generator/schema.sql`](../../generator/schema.sql)
   unchanged, plus a `DROP TABLE IF EXISTS` so the loader can rerun.
-- Only primary keys, unique keys and foreign keys. Secondary indexes come in `perf/indexes-explain`.
+- Only primary keys, unique keys and foreign keys. Secondary indexes are built by `indexes.py` in the index phase (see `docs/indexing.md`).
 - Unlike InnoDB, PostgreSQL does **not** index foreign key columns. In the "before" state
   `orders.customer_id`, `orders.address_id`, `addresses.customer_id`, `order_items.product_id`,
   `inventory.supplier_id` and similar have no index. This is the main difference from MySQL in the

@@ -9,7 +9,6 @@ uniqueness constraints and sets Product.stock (see README), then compares counts
 """
 
 import argparse
-import csv
 import os
 import subprocess
 import time
@@ -22,12 +21,16 @@ ROOT = Path(__file__).resolve().parents[2]
 COMPOSE = ["docker", "compose", "-f", str(Path(__file__).with_name("docker-compose.yml")),
            "--env-file", str(ROOT / ".env")]
 
-NODES = {"Customer": "customers", "Order": "orders", "Product": "products", "Category": "categories",
-         "Brand": "brands"}
-RELATIONSHIPS = {"PLACED": "placed", "CONTAINS": "contains", "BELONGS_TO": "belongs_to",
-                 "MADE_BY": "made_by", "COMPATIBLE_WITH": "compatible_with"}
-ID_PROPERTIES = {"Customer": "customerId", "Order": "orderId", "Product": "productId",
-                 "Category": "categoryId", "Brand": "brandId"}
+NODES = {"Customer": "customers", "Address": "addresses", "Category": "categories", "Brand": "brands",
+         "Supplier": "suppliers", "Product": "products", "Order": "orders", "Payment": "payments",
+         "Shipment": "shipments"}
+RELATIONSHIPS = {"HAS_ADDRESS": "has_address", "PLACED": "placed", "SHIPS_TO": "ships_to", "CONTAINS": "contains",
+                 "HAS_PAYMENT": "has_payment", "HAS_SHIPMENT": "has_shipment", "BELONGS_TO": "belongs_to",
+                 "MADE_BY": "made_by", "STOCKED_BY": "stocked_by", "COMPATIBLE_WITH": "compatible_with"}
+ID_PROPERTIES = {"Customer": "customerId", "Address": "addressId", "Category": "categoryId", "Brand": "brandId",
+                 "Supplier": "supplierId", "Product": "productId", "Order": "orderId", "Payment": "paymentId",
+                 "Shipment": "shipmentId"}
+PRODUCT_PROPERTIES = ["productId", "sku", "name", "price", "release_date"]
 
 
 def env():
@@ -45,7 +48,7 @@ def env():
 def connect():
     e = env()
     uri = f"bolt://{e.get('NEO4J_HOST', '127.0.0.1')}:{e.get('NEO4J_BOLT_PORT', 7687)}"
-    # Optional properties (stock, tracking_number, ...) exist on some nodes only; the server's
+    # Optional properties (delivered_at, category-specific specs, ...) exist on some nodes only; the server's
     # "property does not exist" notifications would flood the output.
     return GraphDatabase.driver(uri, auth=(e.get("NEO4J_USER", "neo4j"), e["NEO4J_PASSWORD"]),
                                 notifications_min_severity="OFF")
@@ -82,15 +85,20 @@ def lines(path):
         return sum(1 for _ in f)
 
 
-def lowest_supplier_stock(path):
-    """Stock of each product at its lowest-id supplier, the row U4 decrements in SQL."""
-    stock = {}
-    with open(path, newline="", encoding="utf-8") as f:
-        for row in csv.DictReader(f):
-            product, supplier = int(row["product_id"]), int(row["supplier_id"])
-            if product not in stock or supplier < stock[product][0]:
-                stock[product] = (supplier, int(row["quantity"]))
-    return [{"id": p, "stock": q} for p, (_, q) in stock.items()]
+def entity_counts(driver):
+    """Rows each of the 12 tables would have: one node or relationship per row, specs as properties."""
+    def count(pattern):
+        return driver.execute_query(f"MATCH {pattern} RETURN count(*) AS c").records[0]["c"]
+
+    specs = driver.execute_query("MATCH (p:Product) RETURN sum(size([k IN keys(p) WHERE NOT k IN $base])) AS c",
+                                 base=PRODUCT_PROPERTIES).records[0]["c"]
+    return {
+        "customers": count("(:Customer)"), "addresses": count("(:Address)"),
+        "categories": count("(:Category)"), "brands": count("(:Brand)"), "suppliers": count("(:Supplier)"),
+        "products": count("(:Product)"), "product_attributes": specs, "inventory": count("()-[:STOCKED_BY]->()"),
+        "orders": count("(:Order)"), "order_items": count("()-[:CONTAINS]->()"),
+        "payments": count("(:Payment)"), "shipments": count("(:Shipment)"),
+    }
 
 
 def main():
@@ -121,13 +129,6 @@ def main():
     driver.execute_query("CALL db.awaitIndexes(300)")
     constraint_seconds = time.perf_counter() - start
 
-    start = time.perf_counter()
-    rows = lowest_supplier_stock(data / "relational" / "inventory.csv")
-    for i in range(0, len(rows), 10_000):
-        driver.execute_query("UNWIND $rows AS r MATCH (p:Product {productId: r.id}) SET p.stock = r.stock",
-                             rows=rows[i:i + 10_000])
-    stock_seconds = time.perf_counter() - start
-
     ok = True
     print(f"{'element':<18}{'count':>12}{'expected':>12}")
     for label, name in NODES.items():
@@ -145,8 +146,7 @@ def main():
     print(f"neo4j-admin import: {import_seconds:6.2f}s")
     print(f"startup:            {startup_seconds:6.2f}s")
     print(f"constraints:        {constraint_seconds:6.2f}s")
-    print(f"product stock:      {stock_seconds:6.2f}s")
-    print(f"total:              {import_seconds + startup_seconds + constraint_seconds + stock_seconds:6.2f}s")
+    print(f"total:              {import_seconds + startup_seconds + constraint_seconds:6.2f}s")
     if not ok:
         raise SystemExit("Counts do not match the generator output")
 
