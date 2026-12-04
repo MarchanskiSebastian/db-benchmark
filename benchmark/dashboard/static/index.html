@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DB Benchmark</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="vendor/chart.umd.js"></script>
+</head>
+<body>
+<header class="top">
+  <div>
+    <h1>DB Benchmark</h1>
+    <p class="muted">CRUD and semi-structured scenarios on PostgreSQL, MySQL, MongoDB and Neo4j</p>
+  </div>
+  <button class="ghost" id="theme" title="Toggle theme">◐</button>
+</header>
+
+<main>
+  <section class="card" id="setup">
+    <div class="row">
+      <div class="field">
+        <span class="label">Engines</span>
+        <div id="engines" class="chips"></div>
+      </div>
+      <div class="field small">
+        <label class="label" for="runs">Runs</label>
+        <input id="runs" type="number" min="1" max="50" value="3">
+      </div>
+      <div class="field small">
+        <label class="label" for="warmup">Warm-up</label>
+        <input id="warmup" type="number" min="0" max="10" value="1">
+      </div>
+      <div class="field small">
+        <label class="label" for="size">Dataset</label>
+        <select id="size"><option>S</option><option>M</option><option>L</option><option>XL</option></select>
+      </div>
+    </div>
+
+    <div class="scenario-head">
+      <span class="label">Scenarios <span id="selected-count" class="muted"></span></span>
+      <div class="links">
+        <button class="link" data-select="all">All</button>
+        <button class="link" data-select="none">None</button>
+      </div>
+    </div>
+    <div id="scenarios" class="groups"></div>
+
+    <div class="actions">
+      <button id="run-selected" class="primary">Run selected</button>
+      <button id="run-all">Run all</button>
+      <button id="stop" class="ghost" disabled>Stop</button>
+      <div class="progress" hidden><div class="bar"></div><span id="progress-text"></span></div>
+    </div>
+  </section>
+
+  <section id="results" hidden>
+    <div class="card">
+      <div class="card-head">
+        <h2>Median time per scenario</h2>
+        <div class="controls">
+          <select id="metric">
+            <option value="total_ms">Round trip (fetch → response)</option>
+            <option value="server_ms">API server (setup + run + cleanup)</option>
+            <option value="query_ms">Query (driver, client side)</option>
+            <option value="db_ms">Database engine (server side)</option>
+          </select>
+          <label class="check"><input type="checkbox" id="log"> Log scale</label>
+        </div>
+      </div>
+      <div class="chart tall"><canvas id="chart-medians"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Where the time goes</h2>
+        <div class="controls"><select id="breakdown-scenario"></select></div>
+      </div>
+      <p class="muted note">Median of each part. Database engine is what the server reports; driver + DB network is the
+        rest of the client-side query time; setup, cleanup and API overhead stay on the server; HTTP is the browser
+        round trip minus the server time.</p>
+      <div class="chart"><canvas id="chart-breakdown"></canvas></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Results</h2>
+        <div class="controls">
+          <button id="download">Download CSV</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table id="table">
+          <thead>
+          <tr>
+            <th>Scenario</th><th>Engine</th><th class="num">Runs</th>
+            <th class="num">Round trip</th><th class="num">HTTP</th><th class="num">API server</th>
+            <th class="num">Setup + cleanup</th><th class="num">Query</th><th class="num">DB engine</th>
+            <th class="num">Query min – max</th><th class="num">Rows</th>
+          </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="muted note">Medians in ms over the measured runs. Bold marks the fastest engine of each scenario by the
+        selected metric. <span id="db-notes"></span></p>
+    </div>
+  </section>
+
+  <section class="card" id="study">
+    <div class="card-head">
+      <h2>Index study</h2>
+      <div class="controls">
+        <select id="study-size" aria-label="Dataset size"></select>
+        <button id="study-reload">Reload</button>
+      </div>
+    </div>
+    <p class="muted note">Saved CLI runs from <code>results/raw</code>, newest file per engine, size and phase, with the
+      statistics of <code>benchmark.aggregate</code> (same numbers as <code>python -m benchmark aggregate</code>).
+      Speedup = mean without indexes / mean with indexes; change uses Welch's t-test on log times (α = 0.05).</p>
+    <div id="study-empty" class="empty" hidden>No saved runs yet. Run <code>python -m benchmark all --size s</code>,
+      then press Reload.</div>
+    <div id="study-body" hidden>
+      <div class="table-wrap"><table id="hypothesis">
+        <thead><tr><th>Hypothesis</th><th>Engine</th><th>Size</th><th class="num">Geomean speedup</th><th>Verdict</th><th>Scenarios</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <h3>Speedup from indexes</h3>
+      <div class="chart tall"><canvas id="chart-speedup"></canvas></div>
+      <div class="table-wrap"><table id="study-table">
+        <thead><tr><th>Scenario</th><th>Engine</th><th class="num">Runs</th><th class="num">Median no index</th>
+          <th class="num">Median indexed</th><th class="num">Speedup</th><th class="num">p (log)</th><th>Change</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+</body>
+</html>

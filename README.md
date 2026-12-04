@@ -55,31 +55,72 @@ db-benchmark/
 └── docs/          report and analysis
 ```
 
-## How to run
+## Getting started
 
-```bash
-cp .env.example .env
-python -m venv .venv && source .venv/bin/activate
-pip install -r requirements.txt
-docker compose -f databases/postgres/docker-compose.yml --env-file .env up -d
-```
+Prerequisites: Docker with Compose, Python 3.11+, about 16 GB of RAM for all four engines at once
+(each container is limited to `DB_CPUS` / `DB_MEMORY` from `.env`).
 
-Repeat the last command for `mysql`, `mongodb` and `neo4j`.
+1. Install and configure, from the repo root:
 
-Generate a dataset (sizes `s`, `m`, `l`, `xl`, see [`generator/README.md`](generator/README.md)):
+   ```bash
+   cp .env.example .env                 # change the passwords if you like
+   python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
 
-```bash
-python -m generator --size s --out data/s --seed 42
-pytest generator/tests
-```
+2. Start the databases (Neo4j takes about 30 s to become healthy):
 
-Load the dataset into an engine (see `databases/<engine>/README.md`), then run the scenarios
-(details in [`benchmark/README.md`](benchmark/README.md)):
+   ```bash
+   for e in postgres mysql mongodb neo4j; do
+     docker compose -f databases/$e/docker-compose.yml --env-file .env up -d
+   done
+   ```
 
-```bash
-python -m benchmark --engine mysql --size s
-pytest benchmark/tests
-```
+3. Generate a dataset (`s`, `m`, `l`, `xl`, see [`generator/README.md`](generator/README.md)):
+
+   ```bash
+   python -m generator --size s --out data/s --seed 42
+   ```
+
+4. Load it into every engine and check that all four hold the same rows:
+
+   ```bash
+   for e in postgres mysql mongodb neo4j; do python databases/$e/load.py --size s; done
+   python -m benchmark.counts --size s
+   ```
+
+5. Run the benchmark ([`benchmark/README.md`](benchmark/README.md)):
+
+   ```bash
+   python -m benchmark all --size s                # whole study: no indexes, then indexes, then aggregate
+   python -m benchmark --engine mysql --size s     # or a single engine and phase
+   ```
+
+6. Or use the web dashboard to pick scenarios, run them and compare timings in the browser:
+
+   ```bash
+   python -m benchmark.dashboard                   # open http://127.0.0.1:8000
+   ```
+
+7. Run the tests (no database needed): `pytest`
+
+To move to a bigger size, repeat steps 3 to 5 with `--size m` (and so on); `aggregate` keeps the
+newest run of every engine, size and phase.
+
+### Where the results go
+
+All under `results/` (git-ignored, details in [`docs/indexing.md`](docs/indexing.md)):
+
+| Path | Content |
+|------|---------|
+| `raw/*.csv` | one row per measured run, per engine, size and phase |
+| `summary.csv` | means, medians, speedup and Welch t-test per engine, size and scenario |
+| `hypothesis.csv`, `hypothesis.md` | verdicts for H1 to H3 |
+| `charts/*.png` | charts for the report |
+| `plans/`, `indexes/` | query plans, index build times and sizes |
+
+The dashboard keeps its live runs in the page (Download CSV to save them) and shows the saved
+study from `results/raw` in its "Index study" section.
 
 ## Progress
 
@@ -92,6 +133,7 @@ pytest benchmark/tests
 | `feat/neo4j-setup`             | Neo4j container, import, scenarios       | ✅ Done |
 | `docs/test-scenarios`          | 24 CRUD scenarios ([`docs/scenarios.md`](docs/scenarios.md)) | ✅ Done |
 | `feat/scenario-runner`         | Shared benchmark runner                  | ✅ Done |
-| indexes                        | Index comparison before / after          | Planned |
+| `feat/indexing-study`          | Index study, plans, statistics, J1/J2    | ✅ Done |
+| `feat/benchmark-dashboard`     | Web dashboard to run and compare         | ✅ Done |
 | scalability                    | S / M / L / XL tests                     | Planned |
 | report                         | Final report and charts                  | Planned |

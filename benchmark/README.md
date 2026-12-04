@@ -70,6 +70,38 @@ Prints rows per table for every engine next to the generator's CSV row counts an
 mismatch. Each `databases/<engine>/load.py` has an `entity_counts(conn)` that maps its model back to
 the 12 tables (see "Same data in every engine" in [`docs/scenarios.md`](../docs/scenarios.md)).
 
+## Dashboard
+
+```bash
+python -m benchmark.dashboard [--port 8000]     # then open http://127.0.0.1:8000
+```
+
+A web page that lists the scenarios of every engine with a `scenarios.py`, runs all or the
+selected ones on the selected engines (with runs and warm-up per scenario) and compares the
+results in two charts and a table. Each run is one `POST /api/run` request (setup, timed run,
+cleanup), sent one after another; warm-up runs are left out of the results. Results stay in the
+page and can be downloaded as CSV.
+
+Times per run, medians in the charts and table:
+
+| Column | Measured | Includes |
+|--------|----------|----------|
+| Round trip | browser, `performance.now()` from `fetch` to the parsed response | everything below plus HTTP |
+| HTTP | round trip minus API server | browser ↔ API network, JSON, event loop |
+| API server | server, around the request handler | setup, run, cleanup, DB-time probe |
+| Setup + cleanup | server, untimed parts of the scenario | |
+| Query | server, `perf_counter()` around `run()`, same as the CLI | driver, network to the DB, DB engine |
+| DB engine | the database's own statistics, read before and after `run()` | execution (and planning) only |
+
+DB engine time per engine (`benchmark/dashboard/timing.py`):
+
+- MySQL: `performance_schema` statement time of the benchmark connection's thread, read over a
+  separate `root` connection (`MYSQL_ROOT_PASSWORD`).
+- PostgreSQL: `pg_stat_statements` (plan + exec time); needs
+  `shared_preload_libraries=pg_stat_statements` in the server config, otherwise shown as `–`.
+- MongoDB: `serverStatus` `opLatencies`, minus the probe's own calls (calibrated at connect).
+- Neo4j: `result_available_after + result_consumed_after` of each query, whole milliseconds.
+
 ## Method
 
 - Every write scenario undoes itself in `cleanup` (temp ids, snapshot / restore), so every run
