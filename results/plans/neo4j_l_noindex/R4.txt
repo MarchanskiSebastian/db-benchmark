@@ -1,0 +1,8 @@
++ProduceResults@neo4j  id, name, sold  (est 75, rows 10, db hits 0)
+  +Top@neo4j  sold DESC, id ASC LIMIT $limit  (est 75, rows 10, db hits 0)
+    +EagerAggregation@neo4j  cache[p.productId] AS id, cache[p.name] AS name, sum(c.quantity) AS sold  (est 345, rows 4921, db hits 58545)
+      +CacheProperties@neo4j  cache[p.productId], cache[p.name]  (est 118750, rows 58545, db hits 117090)
+        +Filter@neo4j  p:Product  (est 118750, rows 58545, db hits 58545)
+          +Expand(All)@neo4j  (o)-[c:CONTAINS]->(p)  (est 118750, rows 58545, db hits 172355)
+            +Filter@neo4j  (cache[o.created_at] < RuntimeConstant(datetime($to)) AND cache[o.created_at] >= RuntimeConstant(datetime($from))) AND NOT o.status = $autostring_0  (est 47500, rows 23432, db hits 425056)
+              +NodeByLabelScan@neo4j  o:Order  (est 400000, rows 400000, db hits 400001)

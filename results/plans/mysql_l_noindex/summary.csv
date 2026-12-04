@@ -1,0 +1,10 @@
+engine,dataset_size,indexed,scenario_id,indexes_used
+mysql,L,false,R2,
+mysql,L,false,R3,
+mysql,L,false,R4,
+mysql,L,false,R5,
+mysql,L,false,R6,
+mysql,L,false,U2,
+mysql,L,false,D2,
+mysql,L,false,J1,
+mysql,L,false,J2,

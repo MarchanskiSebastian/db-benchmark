@@ -1,0 +1,37 @@
+hypothesis,engine,dataset_size,scenarios,geomean_speedup,verdict
+H1 reads faster,mongodb,S,R2:faster R3:no significant change R4:faster R5:faster R6:no significant change,1.22,partly supported
+H1 reads faster,mongodb,M,R2:faster R3:faster R4:faster R5:faster R6:faster,4.636,supported
+H1 reads faster,mongodb,L,R2:faster R3:faster R4:faster R5:faster R6:faster,4.209,supported
+H1 reads faster,mongodb,XL,R2:faster R3:faster R4:slower R5:faster R6:faster,6.891,not supported
+H1 reads faster,mysql,S,R2:faster R3:no significant change R4:no significant change R5:no significant change R6:faster,1.274,partly supported
+H1 reads faster,mysql,M,R2:faster R3:faster R4:faster R5:faster R6:faster,1.509,supported
+H1 reads faster,mysql,L,R2:faster R3:no significant change R4:no significant change R5:faster R6:no significant change,1.303,partly supported
+H1 reads faster,mysql,XL,R2:faster R3:faster R4:slower R5:no significant change R6:no significant change,1.499,not supported
+H1 reads faster,neo4j,S,R2:faster R3:no significant change R4:faster R5:faster R6:no significant change,1.381,partly supported
+H1 reads faster,neo4j,M,R2:faster R3:no significant change R4:faster R5:faster R6:faster,1.545,partly supported
+H1 reads faster,neo4j,L,R2:no significant change R3:no significant change R4:faster R5:faster R6:faster,1.298,partly supported
+H1 reads faster,neo4j,XL,R2:faster R3:faster R4:slower R5:no significant change R6:no significant change,0.9926,not supported
+H1 reads faster,postgres,S,R2:faster R3:no significant change R4:faster R5:faster R6:faster,1.294,partly supported
+H1 reads faster,postgres,M,R2:faster R3:faster R4:faster R5:faster R6:faster,2.728,supported
+H1 reads faster,postgres,L,R2:faster R3:faster R4:no significant change R5:faster R6:faster,2.885,partly supported
+H1 reads faster,postgres,XL,R2:faster R3:faster R4:slower R5:faster R6:faster,5.068,not supported
+H2 writes slower,mongodb,S,C2:slower C5:slower U2:no significant change,0.6328,partly supported
+H2 writes slower,mongodb,M,C2:no significant change C5:no significant change U2:faster,1.11,not supported
+H2 writes slower,mongodb,L,C2:slower C5:no significant change U2:faster,0.8861,not supported
+H2 writes slower,mongodb,XL,C2:slower C5:no significant change U2:faster,1.13,not supported
+H2 writes slower,mysql,S,C2:no significant change C5:no significant change U2:no significant change,0.9964,not supported
+H2 writes slower,mysql,M,C2:faster C5:no significant change U2:no significant change,0.9143,not supported
+H2 writes slower,mysql,L,C2:no significant change C5:faster U2:no significant change,1.136,not supported
+H2 writes slower,mysql,XL,C2:no significant change C5:no significant change U2:no significant change,1.025,not supported
+H2 writes slower,neo4j,S,C2:no significant change C5:no significant change U2:no significant change,1.064,not supported
+H2 writes slower,neo4j,M,C2:faster C5:no significant change U2:faster,1.265,not supported
+H2 writes slower,neo4j,L,C2:no significant change C5:no significant change U2:faster,1.002,not supported
+H2 writes slower,neo4j,XL,C2:no significant change C5:no significant change U2:slower,0.8498,partly supported
+H2 writes slower,postgres,S,C2:no significant change C5:no significant change U2:no significant change,0.9849,not supported
+H2 writes slower,postgres,M,C2:slower C5:no significant change U2:slower,0.8508,partly supported
+H2 writes slower,postgres,L,C2:no significant change C5:no significant change U2:no significant change,0.8228,not supported
+H2 writes slower,postgres,XL,C2:no significant change C5:slower U2:slower,0.7555,partly supported
+H3 read gain grows with size,mongodb,S/M/L/XL,S:1.22x M:4.64x L:4.21x XL:6.89x,6.891,partly supported
+H3 read gain grows with size,mysql,S/M/L/XL,S:1.27x M:1.51x L:1.30x XL:1.50x,1.499,partly supported
+H3 read gain grows with size,neo4j,S/M/L/XL,S:1.38x M:1.55x L:1.30x XL:0.99x,0.9926,not supported
+H3 read gain grows with size,postgres,S/M/L/XL,S:1.29x M:2.73x L:2.89x XL:5.07x,5.068,supported

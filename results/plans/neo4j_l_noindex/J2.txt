@@ -1,0 +1,7 @@
++ProduceResults@neo4j  id, `p.name`, `p.price`  (est 143, rows 298, db hits 0)
+  +Projection@neo4j  p.name AS `p.name`  (est 143, rows 298, db hits 298)
+    +Sort@neo4j  `p.price` ASC, id ASC  (est 143, rows 298, db hits 0)
+      +Projection@neo4j  cache[p.price] AS `p.price`, cache[p.productId] AS id  (est 143, rows 298, db hits 0)
+        +CacheProperties@neo4j  cache[p.price], cache[p.productId]  (est 143, rows 298, db hits 596)
+          +Filter@neo4j  p.vram_gb >= $min_vram_gb  (est 143, rows 298, db hits 358)
+            +NodeByLabelScan@neo4j  p:GPU  (est 358, rows 358, db hits 359)

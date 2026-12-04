@@ -1,0 +1,6 @@
++ProduceResults@neo4j    (est 31)
+  +EmptyResult@neo4j    (est 31)
+    +DetachDelete@neo4j  c  (est 31)
+      +Eager@neo4j  read/delete conflict for variable: anon_0 (Operator: 2 vs 4), read/delete conflict for variable: c (Operator: 2 vs 4)  (est 31)
+        +Filter@neo4j  c.created_at < RuntimeConstant(datetime($before))  (est 31)
+          +NodeIndexSeek@neo4j  RANGE INDEX c:Customer(last_name) WHERE last_name = $last_name  (est 104)

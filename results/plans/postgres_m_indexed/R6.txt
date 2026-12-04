@@ -1,0 +1,28 @@
+Sort  (cost=20.36..20.37 rows=1 width=43) (actual time=0.256..0.258 rows=42 loops=1)
+  Sort Key: m.price, m.id
+  Sort Method: quicksort  Memory: 27kB
+  Buffers: shared hit=518 read=2
+  ->  Nested Loop  (cost=0.99..20.35 rows=1 width=43) (actual time=0.026..0.244 rows=42 loops=1)
+        Buffers: shared hit=518 read=2
+        ->  Nested Loop  (cost=0.85..19.69 rows=4 width=47) (actual time=0.017..0.191 rows=93 loops=1)
+              Buffers: shared hit=332 read=2
+              ->  Nested Loop  (cost=0.57..16.62 rows=4 width=4) (actual time=0.015..0.069 rows=93 loops=1)
+                    Buffers: shared hit=53 read=2
+                    ->  Index Scan using product_attributes_pkey on product_attributes cpu  (cost=0.29..8.30 rows=1 width=6) (actual time=0.003..0.003 rows=1 loops=1)
+                          Index Cond: ((product_id = 1) AND ((name)::text = 'socket'::text))
+                          Buffers: shared hit=3
+                    ->  Index Scan using idx_attributes_name_value on product_attributes board  (cost=0.29..8.30 rows=1 width=10) (actual time=0.011..0.057 rows=93 loops=1)
+                          Index Cond: (((name)::text = 'socket'::text) AND ((value)::text = (cpu.value)::text))
+                          Buffers: shared hit=50 read=2
+              ->  Index Scan using products_pkey on products m  (cost=0.28..0.77 rows=1 width=47) (actual time=0.001..0.001 rows=1 loops=93)
+                    Index Cond: (id = board.product_id)
+                    Buffers: shared hit=279
+        ->  Index Scan using categories_pkey on categories c  (cost=0.14..0.16 rows=1 width=4) (actual time=0.000..0.000 rows=0 loops=93)
+              Index Cond: (id = m.category_id)
+              Filter: ((name)::text = 'Motherboard'::text)
+              Rows Removed by Filter: 1
+              Buffers: shared hit=186
+Planning:
+  Buffers: shared hit=113 read=1
+Planning Time: 0.376 ms
+Execution Time: 0.272 ms

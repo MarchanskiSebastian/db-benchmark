@@ -1,0 +1,23 @@
+Limit  (cost=777.10..777.15 rows=20 width=43) (actual time=1.580..1.583 rows=20 loops=1)
+  Buffers: shared hit=618 read=11
+  ->  Sort  (cost=777.10..778.72 rows=649 width=43) (actual time=1.578..1.580 rows=20 loops=1)
+        Sort Key: p.price, p.id
+        Sort Method: top-N heapsort  Memory: 28kB
+        Buffers: shared hit=618 read=11
+        ->  Nested Loop  (cost=20.69..759.83 rows=649 width=43) (actual time=0.235..1.256 rows=1963 loops=1)
+              Buffers: shared hit=618 read=11
+              ->  Seq Scan on categories c  (cost=0.00..1.18 rows=1 width=4) (actual time=0.005..0.008 rows=1 loops=1)
+                    Filter: ((name)::text = 'GPU'::text)
+                    Rows Removed by Filter: 13
+                    Buffers: shared hit=1
+              ->  Bitmap Heap Scan on products p  (cost=20.69..752.16 rows=649 width=47) (actual time=0.228..1.051 rows=1963 loops=1)
+                    Recheck Cond: ((category_id = c.id) AND (price >= '300'::numeric) AND (price <= '800'::numeric))
+                    Heap Blocks: exact=617
+                    Buffers: shared hit=617 read=11
+                    ->  Bitmap Index Scan on idx_products_category_price  (cost=0.00..20.53 rows=649 width=0) (actual time=0.176..0.176 rows=1963 loops=1)
+                          Index Cond: ((category_id = c.id) AND (price >= '300'::numeric) AND (price <= '800'::numeric))
+                          Buffers: shared read=11
+Planning:
+  Buffers: shared hit=86 read=8
+Planning Time: 0.364 ms
+Execution Time: 1.603 ms

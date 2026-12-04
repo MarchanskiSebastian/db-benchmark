@@ -1,0 +1,7 @@
+-> Sort: m.price, m.id  (actual time=5.06..5.11 rows=1099 loops=1)
+    -> Stream results  (cost=1082 rows=147) (actual time=0.119..4.76 rows=1099 loops=1)
+        -> Nested loop inner join  (cost=1082 rows=147) (actual time=0.117..4.52 rows=1099 loops=1)
+            -> Covering index lookup on board using idx_attributes_name_value (name='socket', value='LGA1700')  (cost=364 rows=2051) (actual time=0.1..0.882 rows=2051 loops=1)
+            -> Filter: (m.category_id = '3')  (cost=0.25 rows=0.0716) (actual time=0.00155..0.00161 rows=0.536 loops=2051)
+                -> Single-row index lookup on m using PRIMARY (id=board.product_id)  (cost=0.25 rows=1) (actual time=0.00131..0.00135 rows=1 loops=2051)
+

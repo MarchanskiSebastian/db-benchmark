@@ -1,0 +1,9 @@
+engine,dataset_size,index,target,seconds,size_bytes,timestamp
+mongodb,M,idx_customers_last_name,"customers {'last_name': 1, 'created_at': 1}",0.1267,368640,2026-12-04T06:35:28
+mongodb,M,idx_products_category_price,"products {'category.name': 1, 'price': 1}",0.1090,57344,2026-12-04T06:35:28
+mongodb,M,idx_products_brand_category,"products {'brand.name': 1, 'category.name': 1}",0.1093,36864,2026-12-04T06:35:28
+mongodb,M,idx_products_socket,products {'specs.socket': 1},0.1083,28672,2026-12-04T06:35:28
+mongodb,M,idx_orders_customer_created,"orders {'customer_id': 1, 'created_at': -1}",0.3627,2625536,2026-12-04T06:35:28
+mongodb,M,idx_orders_created,orders {'created_at': 1},0.3324,2269184,2026-12-04T06:35:28
+mongodb,M,idx_specs_memory_type,products {'specs.memory_type': 1},0.1096,28672,2026-12-04T06:35:28
+mongodb,M,idx_specs_vram,products {'specs.vram_gb': 1},0.1068,28672,2026-12-04T06:35:28

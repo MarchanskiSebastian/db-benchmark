@@ -1,0 +1,8 @@
++ProduceResults@neo4j  id, `p.name`, `p.price`  (est 6, rows 17, db hits 0)
+  +Projection@neo4j  p.name AS `p.name`  (est 6, rows 17, db hits 17)
+    +Top@neo4j  `p.price` ASC, id ASC LIMIT $limit  (est 6, rows 17, db hits 0)
+      +Projection@neo4j  cache[p.price] AS `p.price`, p.productId AS id  (est 6, rows 17, db hits 17)
+        +Filter@neo4j  (cache[p.price] >= $min_price AND cache[p.price] <= $max_price) AND p:Product  (est 6, rows 17, db hits 53)
+          +Expand(All)@neo4j  (anon_1)<-[anon_0:BELONGS_TO]-(p)  (est 25, rows 36, db hits 37)
+            +Filter@neo4j  anon_1.name = $category  (est 1, rows 1, db hits 14)
+              +NodeByLabelScan@neo4j  anon_1:Category  (est 14, rows 14, db hits 15)

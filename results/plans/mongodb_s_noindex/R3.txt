@@ -1,0 +1,158 @@
+{
+ "explainVersion": "1",
+ "queryPlanner": {
+  "namespace": "store.products",
+  "indexFilterSet": false,
+  "parsedQuery": {
+   "$and": [
+    {
+     "category.name": {
+      "$eq": "GPU"
+     }
+    },
+    {
+     "price": {
+      "$lte": 800
+     }
+    },
+    {
+     "price": {
+      "$gte": 300
+     }
+    }
+   ]
+  },
+  "queryHash": "210FB3F4",
+  "planCacheKey": "210FB3F4",
+  "optimizationTimeMillis": 0,
+  "maxIndexedOrSolutionsReached": false,
+  "maxIndexedAndSolutionsReached": false,
+  "maxScansToExplodeReached": false,
+  "winningPlan": {
+   "stage": "PROJECTION_SIMPLE",
+   "transformBy": {
+    "name": 1,
+    "price": 1
+   },
+   "inputStage": {
+    "stage": "SORT",
+    "sortPattern": {
+     "price": 1,
+     "_id": 1
+    },
+    "memLimit": 104857600,
+    "limitAmount": 20,
+    "type": "simple",
+    "inputStage": {
+     "stage": "COLLSCAN",
+     "filter": {
+      "$and": [
+       {
+        "category.name": {
+         "$eq": "GPU"
+        }
+       },
+       {
+        "price": {
+         "$lte": 800
+        }
+       },
+       {
+        "price": {
+         "$gte": 300
+        }
+       }
+      ]
+     },
+     "direction": "forward"
+    }
+   }
+  },
+  "rejectedPlans": []
+ },
+ "executionStats": {
+  "executionSuccess": true,
+  "nReturned": 17,
+  "executionTimeMillis": 0,
+  "totalKeysExamined": 0,
+  "totalDocsExamined": 500,
+  "executionStages": {
+   "stage": "PROJECTION_SIMPLE",
+   "nReturned": 17,
+   "executionTimeMillisEstimate": 0,
+   "works": 519,
+   "advanced": 17,
+   "needTime": 501,
+   "needYield": 0,
+   "saveState": 0,
+   "restoreState": 0,
+   "isEOF": 1,
+   "transformBy": {
+    "name": 1,
+    "price": 1
+   },
+   "inputStage": {
+    "stage": "SORT",
+    "nReturned": 17,
+    "executionTimeMillisEstimate": 0,
+    "works": 519,
+    "advanced": 17,
+    "needTime": 501,
+    "needYield": 0,
+    "saveState": 0,
+    "restoreState": 0,
+    "isEOF": 1,
+    "sortPattern": {
+     "price": 1,
+     "_id": 1
+    },
+    "memLimit": 104857600,
+    "limitAmount": 20,
+    "type": "simple",
+    "totalDataSizeSorted": 10322,
+    "usedDisk": false,
+    "spills": 0,
+    "spilledDataStorageSize": 0,
+    "inputStage": {
+     "stage": "COLLSCAN",
+     "filter": {
+      "$and": [
+       {
+        "category.name": {
+         "$eq": "GPU"
+        }
+       },
+       {
+        "price": {
+         "$lte": 800
+        }
+       },
+       {
+        "price": {
+         "$gte": 300
+        }
+       }
+      ]
+     },
+     "nReturned": 17,
+     "executionTimeMillisEstimate": 0,
+     "works": 501,
+     "advanced": 17,
+     "needTime": 483,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "direction": "forward",
+     "docsExamined": 500
+    }
+   }
+  }
+ },
+ "serverInfo": {
+  "host": "2973ba4f2ea2",
+  "port": 27017,
+  "version": "7.0.48",
+  "gitVersion": "6937736f0539a5d4c8edb2970255b9369cb385a5"
+ }
+}

@@ -1,0 +1,7 @@
+-> Sort: p.price, p.id  (actual time=0.928..0.946 rows=298 loops=1)
+    -> Stream results  (cost=165 rows=298) (actual time=0.0254..0.808 rows=298 loops=1)
+        -> Nested loop inner join  (cost=165 rows=298) (actual time=0.0232..0.737 rows=298 loops=1)
+            -> Filter: (s.vram_gb >= 12)  (cost=60.7 rows=298) (actual time=0.0154..0.116 rows=298 loops=1)
+                -> Covering index range scan on s using idx_specs_vram over (12 <= vram_gb)  (cost=60.7 rows=298) (actual time=0.0139..0.0852 rows=298 loops=1)
+            -> Single-row index lookup on p using PRIMARY (id=s.product_id)  (cost=0.25 rows=1) (actual time=0.00176..0.00189 rows=1 loops=298)
+

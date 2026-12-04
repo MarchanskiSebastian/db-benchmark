@@ -1,0 +1,12 @@
+Gather  (cost=1000.00..11035.87 rows=8817 width=49) (actual time=0.236..16.391 rows=8638 loops=1)
+  Workers Planned: 2
+  Workers Launched: 2
+  Buffers: shared hit=34 read=6516
+  ->  Parallel Seq Scan on customers  (cost=0.00..9154.17 rows=3674 width=49) (actual time=0.018..12.368 rows=2879 loops=3)
+        Filter: ((last_name)::text = 'Smith'::text)
+        Rows Removed by Filter: 163787
+        Buffers: shared hit=34 read=6516
+Planning:
+  Buffers: shared hit=45 read=3
+Planning Time: 0.197 ms
+Execution Time: 16.722 ms

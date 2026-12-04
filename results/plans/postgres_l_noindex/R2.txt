@@ -1,0 +1,8 @@
+Seq Scan on customers  (cost=0.00..1336.00 rows=877 width=48) (actual time=0.012..3.601 rows=843 loops=1)
+  Filter: ((last_name)::text = 'Smith'::text)
+  Rows Removed by Filter: 49157
+  Buffers: shared hit=711
+Planning:
+  Buffers: shared hit=48
+Planning Time: 0.257 ms
+Execution Time: 3.662 ms

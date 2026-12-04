@@ -1,0 +1,179 @@
+{
+ "explainVersion": "1",
+ "queryPlanner": {
+  "namespace": "store.products",
+  "indexFilterSet": false,
+  "parsedQuery": {
+   "$and": [
+    {
+     "brand.name": {
+      "$eq": "MSI"
+     }
+    },
+    {
+     "category.name": {
+      "$eq": "GPU"
+     }
+    }
+   ]
+  },
+  "queryHash": "FA017C9D",
+  "planCacheKey": "77F7D561",
+  "optimizationTimeMillis": 0,
+  "maxIndexedOrSolutionsReached": false,
+  "maxIndexedAndSolutionsReached": false,
+  "maxScansToExplodeReached": false,
+  "winningPlan": {
+   "stage": "UPDATE",
+   "inputStage": {
+    "stage": "FETCH",
+    "inputStage": {
+     "stage": "IXSCAN",
+     "keyPattern": {
+      "brand.name": 1,
+      "category.name": 1
+     },
+     "indexName": "idx_products_brand_category",
+     "isMultiKey": false,
+     "multiKeyPaths": {
+      "brand.name": [],
+      "category.name": []
+     },
+     "isUnique": false,
+     "isSparse": false,
+     "isPartial": false,
+     "indexVersion": 2,
+     "direction": "forward",
+     "indexBounds": {
+      "brand.name": [
+       "[\"MSI\", \"MSI\"]"
+      ],
+      "category.name": [
+       "[\"GPU\", \"GPU\"]"
+      ]
+     }
+    }
+   }
+  },
+  "rejectedPlans": [
+   {
+    "stage": "UPDATE",
+    "inputStage": {
+     "stage": "FETCH",
+     "filter": {
+      "brand.name": {
+       "$eq": "MSI"
+      }
+     },
+     "inputStage": {
+      "stage": "IXSCAN",
+      "keyPattern": {
+       "category.name": 1,
+       "price": 1
+      },
+      "indexName": "idx_products_category_price",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "category.name": [],
+       "price": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "indexBounds": {
+       "category.name": [
+        "[\"GPU\", \"GPU\"]"
+       ],
+       "price": [
+        "[MinKey, MaxKey]"
+       ]
+      }
+     }
+    }
+   }
+  ]
+ },
+ "executionStats": {
+  "executionSuccess": true,
+  "nReturned": 0,
+  "executionTimeMillis": 0,
+  "totalKeysExamined": 28,
+  "totalDocsExamined": 28,
+  "executionStages": {
+   "stage": "UPDATE",
+   "nReturned": 0,
+   "executionTimeMillisEstimate": 0,
+   "works": 29,
+   "advanced": 0,
+   "needTime": 28,
+   "needYield": 0,
+   "saveState": 0,
+   "restoreState": 0,
+   "isEOF": 1,
+   "nMatched": 28,
+   "nWouldModify": 28,
+   "nWouldUpsert": 0,
+   "inputStage": {
+    "stage": "FETCH",
+    "nReturned": 28,
+    "executionTimeMillisEstimate": 0,
+    "works": 29,
+    "advanced": 28,
+    "needTime": 0,
+    "needYield": 0,
+    "saveState": 28,
+    "restoreState": 28,
+    "isEOF": 1,
+    "docsExamined": 28,
+    "alreadyHasObj": 0,
+    "inputStage": {
+     "stage": "IXSCAN",
+     "nReturned": 28,
+     "executionTimeMillisEstimate": 0,
+     "works": 29,
+     "advanced": 28,
+     "needTime": 0,
+     "needYield": 0,
+     "saveState": 28,
+     "restoreState": 28,
+     "isEOF": 1,
+     "keyPattern": {
+      "brand.name": 1,
+      "category.name": 1
+     },
+     "indexName": "idx_products_brand_category",
+     "isMultiKey": false,
+     "multiKeyPaths": {
+      "brand.name": [],
+      "category.name": []
+     },
+     "isUnique": false,
+     "isSparse": false,
+     "isPartial": false,
+     "indexVersion": 2,
+     "direction": "forward",
+     "indexBounds": {
+      "brand.name": [
+       "[\"MSI\", \"MSI\"]"
+      ],
+      "category.name": [
+       "[\"GPU\", \"GPU\"]"
+      ]
+     },
+     "keysExamined": 28,
+     "seeks": 1,
+     "dupsTested": 0,
+     "dupsDropped": 0
+    }
+   }
+  }
+ },
+ "serverInfo": {
+  "host": "0bddc693a22f",
+  "port": 27017,
+  "version": "7.0.48",
+  "gitVersion": "6937736f0539a5d4c8edb2970255b9369cb385a5"
+ }
+}

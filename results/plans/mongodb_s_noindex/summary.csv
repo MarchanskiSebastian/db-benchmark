@@ -1,0 +1,10 @@
+engine,dataset_size,indexed,scenario_id,indexes_used
+mongodb,S,false,R2,
+mongodb,S,false,R3,
+mongodb,S,false,R4,
+mongodb,S,false,R5,
+mongodb,S,false,R6,
+mongodb,S,false,U2,
+mongodb,S,false,D2,
+mongodb,S,false,J1,
+mongodb,S,false,J2,

@@ -1,0 +1,11 @@
+Bitmap Heap Scan on customers  (cost=218.30..7391.97 rows=9017 width=49) (actual time=1.185..21.436 rows=8638 loops=1)
+  Recheck Cond: ((last_name)::text = 'Smith'::text)
+  Heap Blocks: exact=4774
+  Buffers: shared hit=5 read=4805
+  ->  Bitmap Index Scan on idx_customers_last_name  (cost=0.00..216.05 rows=9017 width=0) (actual time=0.675..0.675 rows=8638 loops=1)
+        Index Cond: ((last_name)::text = 'Smith'::text)
+        Buffers: shared read=36
+Planning:
+  Buffers: shared hit=27 read=4
+Planning Time: 0.259 ms
+Execution Time: 21.782 ms

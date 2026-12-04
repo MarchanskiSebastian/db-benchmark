@@ -1,0 +1,6 @@
+-> Nested loop inner join  (cost=182 rows=35.7) (actual time=0.404..1.14 rows=108 loops=1)
+    -> Sort: m.price, m.id  (cost=57.5 rows=357) (actual time=0.336..0.352 rows=357 loops=1)
+        -> Index lookup on m using category_id (category_id='3')  (cost=57.5 rows=357) (actual time=0.0351..0.267 rows=357 loops=1)
+    -> Filter: (board.`value` = 'LGA1700')  (cost=0.25 rows=0.1) (actual time=0.00188..0.00191 rows=0.303 loops=357)
+        -> Single-row index lookup on board using PRIMARY (product_id=m.id, name='socket')  (cost=0.25 rows=1) (actual time=0.00171..0.00173 rows=1 loops=357)
+

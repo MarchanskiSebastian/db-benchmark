@@ -1,0 +1,24 @@
+Limit  (cost=16.07..16.08 rows=6 width=43) (actual time=0.093..0.096 rows=17 loops=1)
+  Buffers: shared hit=8
+  ->  Sort  (cost=16.07..16.08 rows=6 width=43) (actual time=0.092..0.093 rows=17 loops=1)
+        Sort Key: p.price, p.id
+        Sort Method: quicksort  Memory: 27kB
+        Buffers: shared hit=8
+        ->  Hash Join  (cost=1.19..15.99 rows=6 width=43) (actual time=0.028..0.080 rows=17 loops=1)
+              Hash Cond: (p.category_id = c.id)
+              Buffers: shared hit=8
+              ->  Seq Scan on products p  (cost=0.00..14.50 rows=90 width=47) (actual time=0.007..0.053 rows=88 loops=1)
+                    Filter: ((price >= '300'::numeric) AND (price <= '800'::numeric))
+                    Rows Removed by Filter: 412
+                    Buffers: shared hit=7
+              ->  Hash  (cost=1.18..1.18 rows=1 width=4) (actual time=0.008..0.008 rows=1 loops=1)
+                    Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                    Buffers: shared hit=1
+                    ->  Seq Scan on categories c  (cost=0.00..1.18 rows=1 width=4) (actual time=0.003..0.003 rows=1 loops=1)
+                          Filter: ((name)::text = 'GPU'::text)
+                          Rows Removed by Filter: 13
+                          Buffers: shared hit=1
+Planning:
+  Buffers: shared hit=96
+Planning Time: 0.281 ms
+Execution Time: 0.112 ms

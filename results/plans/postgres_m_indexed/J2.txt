@@ -1,0 +1,23 @@
+Sort  (cost=130.48..130.86 rows=152 width=43) (actual time=0.403..0.409 rows=152 loops=1)
+  Sort Key: p.price, p.id
+  Sort Method: quicksort  Memory: 36kB
+  Buffers: shared hit=83 read=2
+  ->  Hash Join  (cost=60.40..124.97 rows=152 width=43) (actual time=0.086..0.371 rows=152 loops=1)
+        Hash Cond: (p.id = s.product_id)
+        Buffers: shared hit=83 read=2
+        ->  Seq Scan on products p  (cost=0.00..58.00 rows=2500 width=43) (actual time=0.002..0.137 rows=2500 loops=1)
+              Buffers: shared hit=33
+        ->  Hash  (cost=58.50..58.50 rows=152 width=4) (actual time=0.080..0.080 rows=152 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 14kB
+              Buffers: shared hit=50 read=2
+              ->  Bitmap Heap Scan on product_specs s  (cost=5.46..58.50 rows=152 width=4) (actual time=0.021..0.069 rows=152 loops=1)
+                    Recheck Cond: (((specs ->> 'vram_gb'::text))::integer >= 12)
+                    Heap Blocks: exact=50
+                    Buffers: shared hit=50 read=2
+                    ->  Bitmap Index Scan on idx_specs_vram  (cost=0.00..5.42 rows=152 width=0) (actual time=0.015..0.015 rows=152 loops=1)
+                          Index Cond: (((specs ->> 'vram_gb'::text))::integer >= 12)
+                          Buffers: shared read=2
+Planning:
+  Buffers: shared hit=17
+Planning Time: 0.107 ms
+Execution Time: 0.429 ms

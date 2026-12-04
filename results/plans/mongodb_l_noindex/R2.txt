@@ -1,0 +1,85 @@
+{
+ "explainVersion": "1",
+ "queryPlanner": {
+  "namespace": "store.customers",
+  "indexFilterSet": false,
+  "parsedQuery": {
+   "last_name": {
+    "$eq": "Smith"
+   }
+  },
+  "queryHash": "79B47335",
+  "planCacheKey": "79B47335",
+  "optimizationTimeMillis": 0,
+  "maxIndexedOrSolutionsReached": false,
+  "maxIndexedAndSolutionsReached": false,
+  "maxScansToExplodeReached": false,
+  "winningPlan": {
+   "stage": "PROJECTION_SIMPLE",
+   "transformBy": {
+    "first_name": 1,
+    "last_name": 1,
+    "email": 1
+   },
+   "inputStage": {
+    "stage": "COLLSCAN",
+    "filter": {
+     "last_name": {
+      "$eq": "Smith"
+     }
+    },
+    "direction": "forward"
+   }
+  },
+  "rejectedPlans": []
+ },
+ "executionStats": {
+  "executionSuccess": true,
+  "nReturned": 843,
+  "executionTimeMillis": 21,
+  "totalKeysExamined": 0,
+  "totalDocsExamined": 50000,
+  "executionStages": {
+   "stage": "PROJECTION_SIMPLE",
+   "nReturned": 843,
+   "executionTimeMillisEstimate": 2,
+   "works": 50001,
+   "advanced": 843,
+   "needTime": 49157,
+   "needYield": 0,
+   "saveState": 50,
+   "restoreState": 50,
+   "isEOF": 1,
+   "transformBy": {
+    "first_name": 1,
+    "last_name": 1,
+    "email": 1
+   },
+   "inputStage": {
+    "stage": "COLLSCAN",
+    "filter": {
+     "last_name": {
+      "$eq": "Smith"
+     }
+    },
+    "nReturned": 843,
+    "executionTimeMillisEstimate": 2,
+    "works": 50001,
+    "advanced": 843,
+    "needTime": 49157,
+    "needYield": 0,
+    "saveState": 50,
+    "restoreState": 50,
+    "isEOF": 1,
+    "direction": "forward",
+    "docsExamined": 50000
+   }
+  }
+ },
+ "serverInfo": {
+  "host": "bfee0fe823c4",
+  "port": 27017,
+  "version": "7.0.48",
+  "gitVersion": "6937736f0539a5d4c8edb2970255b9369cb385a5"
+ }
+}

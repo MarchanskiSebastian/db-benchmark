@@ -1,0 +1,10 @@
+engine,dataset_size,indexed,scenario_id,indexes_used
+postgres,S,true,R2,idx_customers_last_name
+postgres,S,true,R3,idx_products_category_price
+postgres,S,true,R4,idx_orders_created
+postgres,S,true,R5,idx_orders_customer_created
+postgres,S,true,R6,idx_attributes_name_value
+postgres,S,true,U2,idx_products_brand
+postgres,S,true,D2,idx_customers_last_name
+postgres,S,true,J1,
+postgres,S,true,J2,idx_specs_vram

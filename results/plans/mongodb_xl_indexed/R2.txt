@@ -1,0 +1,139 @@
+{
+ "explainVersion": "1",
+ "queryPlanner": {
+  "namespace": "store.customers",
+  "indexFilterSet": false,
+  "parsedQuery": {
+   "last_name": {
+    "$eq": "Smith"
+   }
+  },
+  "queryHash": "79B47335",
+  "planCacheKey": "2B8E4405",
+  "optimizationTimeMillis": 0,
+  "maxIndexedOrSolutionsReached": false,
+  "maxIndexedAndSolutionsReached": false,
+  "maxScansToExplodeReached": false,
+  "winningPlan": {
+   "stage": "PROJECTION_SIMPLE",
+   "transformBy": {
+    "first_name": 1,
+    "last_name": 1,
+    "email": 1
+   },
+   "inputStage": {
+    "stage": "FETCH",
+    "inputStage": {
+     "stage": "IXSCAN",
+     "keyPattern": {
+      "last_name": 1,
+      "created_at": 1
+     },
+     "indexName": "idx_customers_last_name",
+     "isMultiKey": false,
+     "multiKeyPaths": {
+      "last_name": [],
+      "created_at": []
+     },
+     "isUnique": false,
+     "isSparse": false,
+     "isPartial": false,
+     "indexVersion": 2,
+     "direction": "forward",
+     "indexBounds": {
+      "last_name": [
+       "[\"Smith\", \"Smith\"]"
+      ],
+      "created_at": [
+       "[MinKey, MaxKey]"
+      ]
+     }
+    }
+   }
+  },
+  "rejectedPlans": []
+ },
+ "executionStats": {
+  "executionSuccess": true,
+  "nReturned": 8638,
+  "executionTimeMillis": 140,
+  "totalKeysExamined": 8638,
+  "totalDocsExamined": 8638,
+  "executionStages": {
+   "stage": "PROJECTION_SIMPLE",
+   "nReturned": 8638,
+   "executionTimeMillisEstimate": 120,
+   "works": 8639,
+   "advanced": 8638,
+   "needTime": 0,
+   "needYield": 0,
+   "saveState": 10,
+   "restoreState": 10,
+   "isEOF": 1,
+   "transformBy": {
+    "first_name": 1,
+    "last_name": 1,
+    "email": 1
+   },
+   "inputStage": {
+    "stage": "FETCH",
+    "nReturned": 8638,
+    "executionTimeMillisEstimate": 120,
+    "works": 8639,
+    "advanced": 8638,
+    "needTime": 0,
+    "needYield": 0,
+    "saveState": 10,
+    "restoreState": 10,
+    "isEOF": 1,
+    "docsExamined": 8638,
+    "alreadyHasObj": 0,
+    "inputStage": {
+     "stage": "IXSCAN",
+     "nReturned": 8638,
+     "executionTimeMillisEstimate": 0,
+     "works": 8639,
+     "advanced": 8638,
+     "needTime": 0,
+     "needYield": 0,
+     "saveState": 10,
+     "restoreState": 10,
+     "isEOF": 1,
+     "keyPattern": {
+      "last_name": 1,
+      "created_at": 1
+     },
+     "indexName": "idx_customers_last_name",
+     "isMultiKey": false,
+     "multiKeyPaths": {
+      "last_name": [],
+      "created_at": []
+     },
+     "isUnique": false,
+     "isSparse": false,
+     "isPartial": false,
+     "indexVersion": 2,
+     "direction": "forward",
+     "indexBounds": {
+      "last_name": [
+       "[\"Smith\", \"Smith\"]"
+      ],
+      "created_at": [
+       "[MinKey, MaxKey]"
+      ]
+     },
+     "keysExamined": 8638,
+     "seeks": 1,
+     "dupsTested": 0,
+     "dupsDropped": 0
+    }
+   }
+  }
+ },
+ "serverInfo": {
+  "host": "8793eb9f2299",
+  "port": 27017,
+  "version": "7.0.48",
+  "gitVersion": "6937736f0539a5d4c8edb2970255b9369cb385a5"
+ }
+}

@@ -1,0 +1,22 @@
+Sort  (cost=195.30..195.35 rows=18 width=79) (actual time=0.244..0.246 rows=12 loops=1)
+  Sort Key: o.created_at DESC, o.id, oi.id
+  Sort Method: quicksort  Memory: 26kB
+  Buffers: shared hit=126
+  ->  Nested Loop  (cost=0.56..194.93 rows=18 width=79) (actual time=0.019..0.233 rows=12 loops=1)
+        Buffers: shared hit=126
+        ->  Nested Loop  (cost=0.29..189.63 rows=18 width=47) (actual time=0.016..0.219 rows=12 loops=1)
+              Buffers: shared hit=90
+              ->  Seq Scan on orders o  (cost=0.00..119.00 rows=7 width=28) (actual time=0.011..0.187 rows=7 loops=1)
+                    Filter: (customer_id = 1)
+                    Rows Removed by Filter: 3993
+                    Buffers: shared hit=69
+              ->  Index Scan using order_items_order_id_product_id_key on order_items oi  (cost=0.29..10.07 rows=2 width=23) (actual time=0.004..0.004 rows=2 loops=7)
+                    Index Cond: (order_id = o.id)
+                    Buffers: shared hit=21
+        ->  Index Scan using products_pkey on products pr  (cost=0.27..0.29 rows=1 width=36) (actual time=0.001..0.001 rows=1 loops=12)
+              Index Cond: (id = oi.product_id)
+              Buffers: shared hit=36
+Planning:
+  Buffers: shared hit=60
+Planning Time: 0.236 ms
+Execution Time: 0.265 ms

@@ -1,0 +1,20 @@
+Sort  (cost=3082.53..3084.38 rows=739 width=43) (actual time=34.565..34.599 rows=814 loops=1)
+  Sort Key: p.price, p.id
+  Sort Method: quicksort  Memory: 87kB
+  Buffers: shared hit=2 read=1649 dirtied=19
+  ->  Hash Join  (cost=1753.24..3047.32 rows=739 width=43) (actual time=26.689..34.326 rows=814 loops=1)
+        Hash Cond: (p.id = s.product_id)
+        Buffers: shared hit=2 read=1649 dirtied=19
+        ->  Seq Scan on products p  (cost=0.00..1161.61 rows=50461 width=43) (actual time=0.002..4.235 rows=50000 loops=1)
+              Buffers: shared hit=2 read=655 dirtied=19
+        ->  Hash  (cost=1744.00..1744.00 rows=739 width=4) (actual time=26.676..26.677 rows=814 loops=1)
+              Buckets: 1024  Batches: 1  Memory Usage: 37kB
+              Buffers: shared read=994
+              ->  Seq Scan on product_specs s  (cost=0.00..1744.00 rows=739 width=4) (actual time=0.007..26.542 rows=814 loops=1)
+                    Filter: (specs @> jsonb_build_object('memory_type', 'GDDR7'::text))
+                    Rows Removed by Filter: 49186
+                    Buffers: shared read=994
+Planning:
+  Buffers: shared hit=14 read=13
+Planning Time: 0.267 ms
+Execution Time: 34.644 ms

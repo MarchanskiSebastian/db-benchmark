@@ -1,0 +1,8 @@
++ProduceResults@neo4j    (est 4)
+  +EmptyResult@neo4j    (est 4)
+    +SetProperty@neo4j  p.price = round(p.price * $factor, $autoint_0)  (est 4)
+      +Filter@neo4j  anon_3.name = $category AND anon_3:Category  (est 4)
+        +Expand(All)@neo4j  (p)-[anon_2:BELONGS_TO]->(anon_3)  (est 60)
+          +Filter@neo4j  p:Product  (est 60)
+            +Expand(All)@neo4j  (anon_1)<-[anon_0:MADE_BY]-(p)  (est 60)
+              +NodeIndexSeek@neo4j  RANGE INDEX anon_1:Brand(name) WHERE name = $brand  (est 1)

@@ -1,0 +1,5 @@
++ProduceResults@neo4j  `c.customerId`, `c.first_name`, `c.last_name`, `c.email`  (est 25000, rows 8638, db hits 0)
+  +Projection@neo4j  cache[c.customerId] AS `c.customerId`, cache[c.first_name] AS `c.first_name`, cache[c.last_name] AS `c.last_name`, cache[c.email] AS `c.email`  (est 25000, rows 8638, db hits 0)
+    +CacheProperties@neo4j  cache[c.customerId], cache[c.first_name], cache[c.email]  (est 25000, rows 8638, db hits 25914)
+      +Filter@neo4j  cache[c.last_name] = $last_name  (est 25000, rows 8638, db hits 500000)
+        +NodeByLabelScan@neo4j  c:Customer  (est 500000, rows 500000, db hits 500001)

@@ -1,0 +1,33 @@
+Sort  (cost=30.74..30.74 rows=1 width=43) (actual time=0.553..0.560 rows=108 loops=1)
+  Sort Key: m.price, m.id
+  Sort Method: quicksort  Memory: 31kB
+  Buffers: shared hit=739 read=2
+  ->  Nested Loop  (cost=4.89..30.73 rows=1 width=43) (actual time=0.055..0.514 rows=108 loops=1)
+        Join Filter: (m.category_id = c.id)
+        Rows Removed by Join Filter: 100
+        Buffers: shared hit=739 read=2
+        ->  Seq Scan on categories c  (cost=0.00..1.18 rows=1 width=4) (actual time=0.003..0.005 rows=1 loops=1)
+              Filter: ((name)::text = 'Motherboard'::text)
+              Rows Removed by Filter: 13
+              Buffers: shared hit=1
+        ->  Nested Loop  (cost=4.89..29.45 rows=8 width=47) (actual time=0.045..0.488 rows=208 loops=1)
+              Buffers: shared hit=738 read=2
+              ->  Nested Loop  (cost=4.61..23.43 rows=8 width=4) (actual time=0.042..0.184 rows=208 loops=1)
+                    Buffers: shared hit=114 read=2
+                    ->  Index Scan using product_attributes_pkey on product_attributes cpu  (cost=0.29..8.31 rows=1 width=6) (actual time=0.003..0.004 rows=1 loops=1)
+                          Index Cond: ((product_id = 1) AND ((name)::text = 'socket'::text))
+                          Buffers: shared hit=3
+                    ->  Bitmap Heap Scan on product_attributes board  (cost=4.32..15.09 rows=3 width=10) (actual time=0.038..0.158 rows=208 loops=1)
+                          Recheck Cond: (((name)::text = 'socket'::text) AND ((cpu.value)::text = (value)::text))
+                          Heap Blocks: exact=111
+                          Buffers: shared hit=111 read=2
+                          ->  Bitmap Index Scan on idx_attributes_name_value  (cost=0.00..4.32 rows=3 width=0) (actual time=0.025..0.025 rows=208 loops=1)
+                                Index Cond: (((name)::text = 'socket'::text) AND ((value)::text = (cpu.value)::text))
+                                Buffers: shared read=2
+              ->  Index Scan using products_pkey on products m  (cost=0.28..0.75 rows=1 width=47) (actual time=0.001..0.001 rows=1 loops=208)
+                    Index Cond: (id = board.product_id)
+                    Buffers: shared hit=624
+Planning:
+  Buffers: shared hit=111 read=1
+Planning Time: 0.511 ms
+Execution Time: 0.585 ms

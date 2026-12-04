@@ -1,0 +1,4 @@
+-> Update p (buffered)
+    -> Filter: (p.category_id = '2')  (cost=3.9 rows=1.51)
+        -> Index lookup on p using brand_id (brand_id='5')  (cost=3.9 rows=21)
+

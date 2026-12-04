@@ -1,0 +1,8 @@
+engine,dataset_size,index,target,seconds,size_bytes,timestamp
+mysql,L,idx_customers_last_name,"customers (last_name, created_at)",0.0736,1589248,2026-12-04T06:49:29
+mysql,L,idx_products_category_price,"products (category_id, price)",0.0300,0,2026-12-04T06:49:29
+mysql,L,idx_orders_customer_created,"orders (customer_id, created_at)",0.4377,-1032192,2026-12-04T06:49:29
+mysql,L,idx_orders_created,orders (created_at),0.3681,6832128,2026-12-04T06:49:29
+mysql,L,idx_attributes_name_value,"product_attributes (name, value)",0.0687,1589248,2026-12-04T06:49:29
+mysql,L,idx_specs_memory_type,product_specs (memory_type),0.0127,81920,2026-12-04T06:49:29
+mysql,L,idx_specs_vram,product_specs (vram_gb),0.0161,81920,2026-12-04T06:49:29

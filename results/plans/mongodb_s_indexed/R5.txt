@@ -1,0 +1,231 @@
+{
+ "explainVersion": "1",
+ "stages": [
+  {
+   "$cursor": {
+    "queryPlanner": {
+     "namespace": "store.orders",
+     "indexFilterSet": false,
+     "parsedQuery": {
+      "customer_id": {
+       "$eq": 1
+      }
+     },
+     "queryHash": "C925FE31",
+     "planCacheKey": "CC5B7F59",
+     "optimizationTimeMillis": 0,
+     "maxIndexedOrSolutionsReached": false,
+     "maxIndexedAndSolutionsReached": false,
+     "maxScansToExplodeReached": false,
+     "winningPlan": {
+      "stage": "SORT",
+      "sortPattern": {
+       "created_at": -1,
+       "_id": 1
+      },
+      "memLimit": 104857600,
+      "type": "simple",
+      "inputStage": {
+       "stage": "PROJECTION_SIMPLE",
+       "transformBy": {
+        "_id": 1,
+        "created_at": 1,
+        "items": 1,
+        "status": 1,
+        "total_amount": 1
+       },
+       "inputStage": {
+        "stage": "FETCH",
+        "inputStage": {
+         "stage": "IXSCAN",
+         "keyPattern": {
+          "customer_id": 1,
+          "created_at": -1
+         },
+         "indexName": "idx_orders_customer_created",
+         "isMultiKey": false,
+         "multiKeyPaths": {
+          "customer_id": [],
+          "created_at": []
+         },
+         "isUnique": false,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2,
+         "direction": "forward",
+         "indexBounds": {
+          "customer_id": [
+           "[1, 1]"
+          ],
+          "created_at": [
+           "[MaxKey, MinKey]"
+          ]
+         }
+        }
+       }
+      }
+     },
+     "rejectedPlans": []
+    },
+    "executionStats": {
+     "executionSuccess": true,
+     "nReturned": 7,
+     "executionTimeMillis": 1,
+     "totalKeysExamined": 7,
+     "totalDocsExamined": 7,
+     "executionStages": {
+      "stage": "SORT",
+      "nReturned": 7,
+      "executionTimeMillisEstimate": 0,
+      "works": 16,
+      "advanced": 7,
+      "needTime": 8,
+      "needYield": 0,
+      "saveState": 1,
+      "restoreState": 1,
+      "isEOF": 1,
+      "sortPattern": {
+       "created_at": -1,
+       "_id": 1
+      },
+      "memLimit": 104857600,
+      "type": "simple",
+      "totalDataSizeSorted": 2210,
+      "usedDisk": false,
+      "spills": 0,
+      "spilledDataStorageSize": 0,
+      "inputStage": {
+       "stage": "PROJECTION_SIMPLE",
+       "nReturned": 7,
+       "executionTimeMillisEstimate": 0,
+       "works": 8,
+       "advanced": 7,
+       "needTime": 0,
+       "needYield": 0,
+       "saveState": 1,
+       "restoreState": 1,
+       "isEOF": 1,
+       "transformBy": {
+        "_id": 1,
+        "created_at": 1,
+        "items": 1,
+        "status": 1,
+        "total_amount": 1
+       },
+       "inputStage": {
+        "stage": "FETCH",
+        "nReturned": 7,
+        "executionTimeMillisEstimate": 0,
+        "works": 8,
+        "advanced": 7,
+        "needTime": 0,
+        "needYield": 0,
+        "saveState": 1,
+        "restoreState": 1,
+        "isEOF": 1,
+        "docsExamined": 7,
+        "alreadyHasObj": 0,
+        "inputStage": {
+         "stage": "IXSCAN",
+         "nReturned": 7,
+         "executionTimeMillisEstimate": 0,
+         "works": 8,
+         "advanced": 7,
+         "needTime": 0,
+         "needYield": 0,
+         "saveState": 1,
+         "restoreState": 1,
+         "isEOF": 1,
+         "keyPattern": {
+          "customer_id": 1,
+          "created_at": -1
+         },
+         "indexName": "idx_orders_customer_created",
+         "isMultiKey": false,
+         "multiKeyPaths": {
+          "customer_id": [],
+          "created_at": []
+         },
+         "isUnique": false,
+         "isSparse": false,
+         "isPartial": false,
+         "indexVersion": 2,
+         "direction": "forward",
+         "indexBounds": {
+          "customer_id": [
+           "[1, 1]"
+          ],
+          "created_at": [
+           "[MaxKey, MinKey]"
+          ]
+         },
+         "keysExamined": 7,
+         "seeks": 1,
+         "dupsTested": 0,
+         "dupsDropped": 0
+        }
+       }
+      }
+     }
+    }
+   },
+   "nReturned": 7,
+   "executionTimeMillisEstimate": 0
+  },
+  {
+   "$unwind": {
+    "path": "$items"
+   },
+   "nReturned": 12,
+   "executionTimeMillisEstimate": 0
+  },
+  {
+   "$lookup": {
+    "from": "products",
+    "as": "product",
+    "localField": "items.product_id",
+    "foreignField": "_id",
+    "let": {},
+    "pipeline": [
+     {
+      "$project": {
+       "name": 1
+      }
+     }
+    ]
+   },
+   "totalDocsExamined": 12,
+   "totalKeysExamined": 12,
+   "collectionScans": 0,
+   "indexesUsed": [
+    "_id_"
+   ],
+   "nReturned": 12,
+   "executionTimeMillisEstimate": 1
+  },
+  {
+   "$project": {
+    "_id": true,
+    "created_at": true,
+    "status": true,
+    "total_amount": true,
+    "product_id": "$items.product_id",
+    "name": {
+     "$first": [
+      "$product.name"
+     ]
+    },
+    "quantity": "$items.quantity",
+    "unit_price": "$items.unit_price"
+   },
+   "nReturned": 12,
+   "executionTimeMillisEstimate": 1
+  }
+ ],
+ "serverInfo": {
+  "host": "2973ba4f2ea2",
+  "port": 27017,
+  "version": "7.0.48",
+  "gitVersion": "6937736f0539a5d4c8edb2970255b9369cb385a5"
+ }
+}

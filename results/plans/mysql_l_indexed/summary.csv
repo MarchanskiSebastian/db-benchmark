@@ -1,0 +1,10 @@
+engine,dataset_size,indexed,scenario_id,indexes_used
+mysql,L,true,R2,idx_customers_last_name
+mysql,L,true,R3,idx_products_category_price
+mysql,L,true,R4,idx_orders_created
+mysql,L,true,R5,idx_orders_customer_created
+mysql,L,true,R6,idx_attributes_name_value
+mysql,L,true,U2,
+mysql,L,true,D2,idx_customers_last_name
+mysql,L,true,J1,idx_specs_memory_type
+mysql,L,true,J2,idx_specs_vram

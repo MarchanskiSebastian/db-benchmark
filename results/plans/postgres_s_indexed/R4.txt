@@ -1,0 +1,39 @@
+Limit  (cost=552.35..552.37 rows=10 width=44) (actual time=1.489..1.493 rows=10 loops=1)
+  Buffers: shared hit=282
+  ->  Sort  (cost=552.35..553.50 rows=460 width=44) (actual time=1.487..1.490 rows=10 loops=1)
+        Sort Key: (sum(oi.quantity)) DESC, p.id
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=282
+        ->  HashAggregate  (cost=537.81..542.41 rows=460 width=44) (actual time=1.439..1.458 rows=202 loops=1)
+              Group Key: p.id
+              Batches: 1  Memory Usage: 61kB
+              Buffers: shared hit=279
+              ->  Hash Join  (cost=172.02..535.51 rows=460 width=40) (actual time=0.237..1.383 rows=431 loops=1)
+                    Hash Cond: (oi.product_id = p.id)
+                    Buffers: shared hit=279
+                    ->  Hash Join  (cost=153.77..516.04 rows=460 width=8) (actual time=0.141..1.216 rows=431 loops=1)
+                          Hash Cond: (oi.order_id = o.id)
+                          Buffers: shared hit=272
+                          ->  Seq Scan on order_items oi  (cost=0.00..336.00 rows=10000 width=12) (actual time=0.042..0.579 rows=10000 loops=1)
+                                Buffers: shared hit=236
+                          ->  Hash  (cost=151.47..151.47 rows=184 width=4) (actual time=0.076..0.077 rows=180 loops=1)
+                                Buckets: 1024  Batches: 1  Memory Usage: 15kB
+                                Buffers: shared hit=36
+                                ->  Bitmap Heap Scan on orders o  (cost=6.30..151.47 rows=184 width=4) (actual time=0.015..0.064 rows=180 loops=1)
+                                      Recheck Cond: ((created_at >= '2026-05-31 00:00:00'::timestamp without time zone) AND (created_at < '2026-06-30 00:00:00'::timestamp without time zone))
+                                      Filter: ((status)::text <> 'cancelled'::text)
+                                      Rows Removed by Filter: 15
+                                      Heap Blocks: exact=34
+                                      Buffers: shared hit=36
+                                      ->  Bitmap Index Scan on idx_orders_created  (cost=0.00..6.25 rows=197 width=0) (actual time=0.010..0.010 rows=195 loops=1)
+                                            Index Cond: ((created_at >= '2026-05-31 00:00:00'::timestamp without time zone) AND (created_at < '2026-06-30 00:00:00'::timestamp without time zone))
+                                            Buffers: shared hit=2
+                    ->  Hash  (cost=12.00..12.00 rows=500 width=36) (actual time=0.092..0.092 rows=500 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 42kB
+                          Buffers: shared hit=7
+                          ->  Seq Scan on products p  (cost=0.00..12.00 rows=500 width=36) (actual time=0.004..0.041 rows=500 loops=1)
+                                Buffers: shared hit=7
+Planning:
+  Buffers: shared hit=102 read=9
+Planning Time: 0.499 ms
+Execution Time: 1.526 ms

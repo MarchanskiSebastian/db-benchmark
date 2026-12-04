@@ -26,6 +26,18 @@ python -m benchmark --engine mysql,neo4j --size s --check    # several engines, 
 python -m benchmark --engine neo4j --size m --only C1,R4 --runs 10
 ```
 
+Whole matrix (generate, load, `all` per engine and size, concurrency at M and L, aggregate):
+
+```bash
+scripts/run_matrix.sh                                        # sizes s m l xl, all engines
+scripts/run_matrix.sh "m l" "postgres neo4j"
+```
+
+The committed `results/` come from this script on 2026-12-04: 4 CPUs, 15 GB RAM, every engine
+alone with the same `DB_CPUS=2`, `DB_MEMORY=4g` limits. XL needed Neo4j's page cache lowered to
+1.5 GB with a 1 GB transaction memory cap (it was OOM-killed at 4 GB otherwise) and 1 GB of
+`/dev/shm` for PostgreSQL; all Neo4j sizes were run with those settings.
+
 `all` runs, for every engine (or `--engine`): drop indexes, capture plans, run all scenarios;
 build indexes, capture plans, run all scenarios again; then `aggregate`. It always checks the
 fingerprint. Run it once per loaded size.

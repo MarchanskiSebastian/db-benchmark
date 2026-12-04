@@ -1,0 +1,28 @@
+Gather Merge  (cost=58836.47..58838.81 rows=20 width=79) (actual time=85.046..87.950 rows=18 loops=1)
+  Workers Planned: 2
+  Workers Launched: 2
+  Buffers: shared hit=332 read=36743
+  ->  Sort  (cost=57836.45..57836.48 rows=10 width=79) (actual time=74.476..74.480 rows=6 loops=3)
+        Sort Key: o.created_at DESC, o.id, oi.id
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=332 read=36743
+        Worker 0:  Sort Method: quicksort  Memory: 25kB
+        Worker 1:  Sort Method: quicksort  Memory: 25kB
+        ->  Nested Loop  (cost=0.72..57836.28 rows=10 width=79) (actual time=23.957..74.443 rows=6 loops=3)
+              Buffers: shared hit=304 read=36743
+              ->  Nested Loop  (cost=0.43..57833.21 rows=10 width=47) (actual time=23.922..74.299 rows=6 loops=3)
+                    Buffers: shared hit=265 read=36725
+                    ->  Parallel Seq Scan on orders o  (cost=0.00..57770.92 rows=4 width=28) (actual time=23.838..74.139 rows=3 loops=3)
+                          Filter: (customer_id = 1)
+                          Rows Removed by Filter: 1333331
+                          Buffers: shared hit=251 read=36704
+                    ->  Index Scan using order_items_order_id_product_id_key on order_items oi  (cost=0.43..15.52 rows=5 width=23) (actual time=0.050..0.052 rows=2 loops=8)
+                          Index Cond: (order_id = o.id)
+                          Buffers: shared hit=14 read=21
+              ->  Index Scan using products_pkey on products pr  (cost=0.29..0.31 rows=1 width=36) (actual time=0.022..0.022 rows=1 loops=18)
+                    Index Cond: (id = oi.product_id)
+                    Buffers: shared hit=39 read=18
+Planning:
+  Buffers: shared hit=62
+Planning Time: 0.453 ms
+Execution Time: 87.992 ms

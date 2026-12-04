@@ -1,0 +1,10 @@
+engine,dataset_size,indexed,scenario_id,indexes_used
+postgres,XL,false,R2,
+postgres,XL,false,R3,
+postgres,XL,false,R4,
+postgres,XL,false,R5,
+postgres,XL,false,R6,
+postgres,XL,false,U2,
+postgres,XL,false,D2,
+postgres,XL,false,J1,
+postgres,XL,false,J2,

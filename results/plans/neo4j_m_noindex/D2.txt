@@ -1,0 +1,6 @@
++ProduceResults@neo4j    (est 390)
+  +EmptyResult@neo4j    (est 390)
+    +DetachDelete@neo4j  c  (est 390)
+      +Eager@neo4j  read/delete conflict for variable: anon_0 (Operator: 2 vs 4)  (est 390)
+        +Filter@neo4j  c.last_name = $last_name AND c.created_at < RuntimeConstant(datetime($before))  (est 390)
+          +NodeByLabelScan@neo4j  c:Customer  (est 26000)

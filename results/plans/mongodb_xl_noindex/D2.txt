@@ -1,0 +1,103 @@
+{
+ "explainVersion": "1",
+ "queryPlanner": {
+  "namespace": "store.customers",
+  "indexFilterSet": false,
+  "parsedQuery": {
+   "$and": [
+    {
+     "last_name": {
+      "$eq": "Tempbench"
+     }
+    },
+    {
+     "created_at": {
+      "$lt": "2020-01-01 00:00:00"
+     }
+    }
+   ]
+  },
+  "queryHash": "D2B0946A",
+  "planCacheKey": "D2B0946A",
+  "optimizationTimeMillis": 0,
+  "maxIndexedOrSolutionsReached": false,
+  "maxIndexedAndSolutionsReached": false,
+  "maxScansToExplodeReached": false,
+  "winningPlan": {
+   "stage": "BATCHED_DELETE",
+   "inputStage": {
+    "stage": "COLLSCAN",
+    "filter": {
+     "$and": [
+      {
+       "last_name": {
+        "$eq": "Tempbench"
+       }
+      },
+      {
+       "created_at": {
+        "$lt": "2020-01-01 00:00:00"
+       }
+      }
+     ]
+    },
+    "direction": "forward"
+   }
+  },
+  "rejectedPlans": []
+ },
+ "executionStats": {
+  "executionSuccess": true,
+  "nReturned": 0,
+  "executionTimeMillis": 278,
+  "totalKeysExamined": 0,
+  "totalDocsExamined": 501000,
+  "executionStages": {
+   "stage": "BATCHED_DELETE",
+   "nReturned": 0,
+   "executionTimeMillisEstimate": 29,
+   "works": 501001,
+   "advanced": 0,
+   "needTime": 501000,
+   "needYield": 0,
+   "saveState": 501,
+   "restoreState": 501,
+   "isEOF": 1,
+   "nWouldDelete": 1000,
+   "inputStage": {
+    "stage": "COLLSCAN",
+    "filter": {
+     "$and": [
+      {
+       "last_name": {
+        "$eq": "Tempbench"
+       }
+      },
+      {
+       "created_at": {
+        "$lt": "2020-01-01 00:00:00"
+       }
+      }
+     ]
+    },
+    "nReturned": 1000,
+    "executionTimeMillisEstimate": 29,
+    "works": 501001,
+    "advanced": 1000,
+    "needTime": 500000,
+    "needYield": 0,
+    "saveState": 501,
+    "restoreState": 501,
+    "isEOF": 1,
+    "direction": "forward",
+    "docsExamined": 501000
+   }
+  }
+ },
+ "serverInfo": {
+  "host": "8793eb9f2299",
+  "port": 27017,
+  "version": "7.0.48",
+  "gitVersion": "6937736f0539a5d4c8edb2970255b9369cb385a5"
+ }
+}

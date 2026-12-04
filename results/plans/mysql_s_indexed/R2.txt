@@ -1,0 +1,2 @@
+-> Index lookup on customers using idx_customers_last_name (last_name='Smith')  (cost=2.1 rows=6) (actual time=0.017..0.0184 rows=6 loops=1)
+

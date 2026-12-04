@@ -1,0 +1,114 @@
+{
+ "explainVersion": "1",
+ "queryPlanner": {
+  "namespace": "store.products",
+  "indexFilterSet": false,
+  "parsedQuery": {
+   "specs.vram_gb": {
+    "$gte": 12
+   }
+  },
+  "queryHash": "ABF5EE27",
+  "planCacheKey": "ABF5EE27",
+  "optimizationTimeMillis": 0,
+  "maxIndexedOrSolutionsReached": false,
+  "maxIndexedAndSolutionsReached": false,
+  "maxScansToExplodeReached": false,
+  "winningPlan": {
+   "stage": "SORT",
+   "sortPattern": {
+    "price": 1,
+    "_id": 1
+   },
+   "memLimit": 104857600,
+   "type": "simple",
+   "inputStage": {
+    "stage": "PROJECTION_SIMPLE",
+    "transformBy": {
+     "name": 1,
+     "price": 1
+    },
+    "inputStage": {
+     "stage": "COLLSCAN",
+     "filter": {
+      "specs.vram_gb": {
+       "$gte": 12
+      }
+     },
+     "direction": "forward"
+    }
+   }
+  },
+  "rejectedPlans": []
+ },
+ "executionStats": {
+  "executionSuccess": true,
+  "nReturned": 3044,
+  "executionTimeMillis": 38,
+  "totalKeysExamined": 0,
+  "totalDocsExamined": 50000,
+  "executionStages": {
+   "stage": "SORT",
+   "nReturned": 3044,
+   "executionTimeMillisEstimate": 4,
+   "works": 53046,
+   "advanced": 3044,
+   "needTime": 50001,
+   "needYield": 0,
+   "saveState": 53,
+   "restoreState": 53,
+   "isEOF": 1,
+   "sortPattern": {
+    "price": 1,
+    "_id": 1
+   },
+   "memLimit": 104857600,
+   "type": "simple",
+   "totalDataSizeSorted": 561965,
+   "usedDisk": false,
+   "spills": 0,
+   "spilledDataStorageSize": 0,
+   "inputStage": {
+    "stage": "PROJECTION_SIMPLE",
+    "nReturned": 3044,
+    "executionTimeMillisEstimate": 3,
+    "works": 50001,
+    "advanced": 3044,
+    "needTime": 46956,
+    "needYield": 0,
+    "saveState": 53,
+    "restoreState": 53,
+    "isEOF": 1,
+    "transformBy": {
+     "name": 1,
+     "price": 1
+    },
+    "inputStage": {
+     "stage": "COLLSCAN",
+     "filter": {
+      "specs.vram_gb": {
+       "$gte": 12
+      }
+     },
+     "nReturned": 3044,
+     "executionTimeMillisEstimate": 3,
+     "works": 50001,
+     "advanced": 3044,
+     "needTime": 46956,
+     "needYield": 0,
+     "saveState": 53,
+     "restoreState": 53,
+     "isEOF": 1,
+     "direction": "forward",
+     "docsExamined": 50000
+    }
+   }
+  }
+ },
+ "serverInfo": {
+  "host": "8793eb9f2299",
+  "port": 27017,
+  "version": "7.0.48",
+  "gitVersion": "6937736f0539a5d4c8edb2970255b9369cb385a5"
+ }
+}
