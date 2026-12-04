@@ -4,20 +4,49 @@ services:
     image: mongo:7
     container_name: bench-mongodb
     env_file: ../../.env
+    # Multi-document transactions (C5, U4, U6, D3) need a replica set, and a replica set with
+    # auth needs a key file, so a single-node set "rs0" is started with a generated key.
+    entrypoint:
+      - bash
+      - -c
+      - |
+        if [ ! -f /data/configdb/keyfile ]; then
+          head -c 756 /dev/urandom | base64 > /data/configdb/keyfile
+          chmod 400 /data/configdb/keyfile
+          chown mongodb:mongodb /data/configdb/keyfile
+        fi
+        exec docker-entrypoint.sh "$$@"
+      - bash
+    command:
+      - mongod
+      - --replSet=rs0
+      - --keyFile=/data/configdb/keyfile
+      # Same cache budget as the MySQL buffer pool / Neo4j page cache (~half the container memory).
+      - --wiredTigerCacheSizeGB=2
     ports:
       - "${MONGO_PORT:-27017}:27017"
     volumes:
       - mongodb_data:/data/db
+      - mongodb_config:/data/configdb
     deploy:
       resources:
         limits:
           cpus: "${DB_CPUS:-2}"
           memory: ${DB_MEMORY:-4g}
     healthcheck:
-      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
+      # Initiates the replica set on the first check; healthy once this node is primary.
+      test:
+        - CMD-SHELL
+        - >-
+          mongosh --quiet -u "$$MONGO_INITDB_ROOT_USERNAME" -p "$$MONGO_INITDB_ROOT_PASSWORD"
+          --authenticationDatabase admin --eval
+          "try { rs.status() } catch (e) { rs.initiate({_id: 'rs0', members: [{_id: 0, host: 'localhost:27017'}]}) };
+          quit(db.hello().isWritablePrimary ? 0 : 1)"
+      interval: 5s
+      timeout: 10s
+      retries: 30
+      start_period: 10s
 
 volumes:
   mongodb_data:
+  mongodb_config:
