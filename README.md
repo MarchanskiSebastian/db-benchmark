@@ -26,16 +26,18 @@ and interface), so each engine stores them in its natural way:
 ## Scope
 
 - Relational schema with 12 tables
-- CRUD performance tests (24 scenarios, 6 per operation, 3 runs each)
-- Index comparison (before / after)
+- CRUD performance tests (24 scenarios, 6 per operation, 5 runs each)
+- Index comparison (before / after) with a tested hypothesis: [`docs/indexing.md`](docs/indexing.md)
 - `EXPLAIN` / query plan analysis
+- Semi-structured data: JSON spec queries (J1, J2) in every engine
+- Concurrency test (1 / 4 / 16 workers, throughput and p95)
 - Scalability tests at 10k / 500k / 1M / 10M rows in the largest table (sizes S / M / L / XL)
 
 ## Tech stack
 
 - Docker Compose (one stack per engine, identical CPU / memory limits)
 - Python 3: `faker` (data generation), `psycopg2-binary`, `mysql-connector-python`,
-  `pymongo`, `neo4j` (drivers), `pandas` + `matplotlib` (results and charts)
+  `pymongo`, `neo4j` (drivers), `pandas` + `scipy` + `matplotlib` (statistics and charts)
 
 ## Folder structure
 
