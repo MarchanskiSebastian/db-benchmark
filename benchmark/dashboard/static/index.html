@@ -11,7 +11,7 @@
 <header class="top">
   <div>
     <h1>DB Benchmark</h1>
-    <p class="muted">24 CRUD scenarios on PostgreSQL, MySQL, MongoDB and Neo4j</p>
+    <p class="muted">CRUD and semi-structured scenarios on PostgreSQL, MySQL, MongoDB and Neo4j</p>
   </div>
   <button class="ghost" id="theme" title="Toggle theme">◐</button>
 </header>
@@ -104,6 +104,34 @@
       </div>
       <p class="muted note">Medians in ms over the measured runs. Bold marks the fastest engine of each scenario by the
         selected metric. <span id="db-notes"></span></p>
+    </div>
+  </section>
+
+  <section class="card" id="study">
+    <div class="card-head">
+      <h2>Index study</h2>
+      <div class="controls">
+        <select id="study-size" aria-label="Dataset size"></select>
+        <button id="study-reload">Reload</button>
+      </div>
+    </div>
+    <p class="muted note">Saved CLI runs from <code>results/raw</code>, newest file per engine, size and phase, with the
+      statistics of <code>benchmark.aggregate</code> (same numbers as <code>python -m benchmark aggregate</code>).
+      Speedup = mean without indexes / mean with indexes; change uses Welch's t-test on log times (α = 0.05).</p>
+    <div id="study-empty" class="empty" hidden>No saved runs yet. Run <code>python -m benchmark all --size s</code>,
+      then press Reload.</div>
+    <div id="study-body" hidden>
+      <div class="table-wrap"><table id="hypothesis">
+        <thead><tr><th>Hypothesis</th><th>Engine</th><th>Size</th><th class="num">Geomean speedup</th><th>Verdict</th><th>Scenarios</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+      <h3>Speedup from indexes</h3>
+      <div class="chart tall"><canvas id="chart-speedup"></canvas></div>
+      <div class="table-wrap"><table id="study-table">
+        <thead><tr><th>Scenario</th><th>Engine</th><th class="num">Runs</th><th class="num">Median no index</th>
+          <th class="num">Median indexed</th><th class="num">Speedup</th><th class="num">p (log)</th><th>Change</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
     </div>
   </section>
 </main>

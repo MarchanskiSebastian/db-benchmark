@@ -1,6 +1,7 @@
 """HTTP server for the dashboard: serves static/ and a small JSON API on top of the runner.
 
 GET  /api/scenarios  engines with a scenarios.py and the scenarios of docs/scenarios.md
+GET  /api/study      summary and hypothesis verdicts of results/raw (benchmark.aggregate)
 GET  /api/status     connects every engine, reports errors and how its DB time is measured
 POST /api/run        {"engine", "scenario"}: one setup -> timed run -> cleanup, returns timings
 
@@ -15,11 +16,13 @@ import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from ..runner import OPERATIONS, ROOT, available_engines, engine_hooks, load_engine, rollback, rows_affected
+from .. import aggregate
+from ..runner import (OPERATIONS, ROOT, all_scenarios, available_engines, engine_hooks, load_engine, load_extras,
+                      rollback, rows_affected)
 from .timing import make_probe
 
 STATIC = Path(__file__).with_name("static")
-SCENARIO_ROW = re.compile(r"^\| ([CRUD]\d) \| ([^|]+) \| ([^|]+) \|")
+SCENARIO_ROW = re.compile(r"^\| ([A-Z]\d+) \| ([^|]+) \| ([^|]+) \|")
 
 
 def scenario_docs():
@@ -35,11 +38,13 @@ def scenario_docs():
 class Engine:
     def __init__(self, name):
         self.name = name
+        self.scenarios = {}
         self.module = self.load = self.raw = self.conn = self.probe = None
         self.hooks = engine_hooks(name)
         self.error = None
         try:
             self.module, self.load = load_engine(name)
+            self.scenarios = all_scenarios(self.module, load_extras(name)[0])
         except (Exception, SystemExit) as exc:
             self.error = f"import failed: {type(exc).__name__}: {exc}"
 
@@ -62,7 +67,7 @@ class Engine:
 
     def run_once(self, sid):
         """One setup -> run -> cleanup. Only run() is inside query_ms, as in the CLI runner."""
-        scenario = self.module.SCENARIOS[sid]
+        scenario = self.scenarios[sid]
         conn, probe = self.conn, self.probe
         params = copy.deepcopy(scenario.params)
         timings = {"setup_ms": 0.0, "query_ms": None, "db_ms": None, "cleanup_ms": 0.0}
@@ -107,21 +112,19 @@ class Dashboard:
         self.lock = threading.Lock()
 
     def scenarios(self):
-        ids = sorted({sid for e in self.engines.values() if e.module for sid in e.module.SCENARIOS},
-                     key=lambda sid: ("CRUD".find(sid[0]) % 5, sid[0], int(sid[1:]) if sid[1:].isdigit() else 0))
+        ids = sorted({sid for e in self.engines.values() for sid in e.scenarios}, key=aggregate.scenario_key)
         return {
             "engines": [{"name": e.name, "error": e.error} for e in self.engines.values()],
             "scenarios": [{
                 "id": sid, "operation": OPERATIONS.get(sid[0], "other"),
                 "name": self.docs.get(sid, (self.name_from_engines(sid), ""))[0],
                 "description": self.docs.get(sid, ("", ""))[1],
-                "engines": [e.name for e in self.engines.values() if e.module and sid in e.module.SCENARIOS],
+                "engines": [e.name for e in self.engines.values() if sid in e.scenarios],
             } for sid in ids],
         }
 
     def name_from_engines(self, sid):
-        return next(e.module.SCENARIOS[sid].name for e in self.engines.values()
-                    if e.module and sid in e.module.SCENARIOS)
+        return next(e.scenarios[sid].name for e in self.engines.values() if sid in e.scenarios)
 
     def status(self):
         report = {}
@@ -142,7 +145,7 @@ class Dashboard:
         engine = self.engines.get(engine_name)
         if engine is None or engine.module is None:
             return 404, {"ok": False, "error": f"unknown engine {engine_name}"}
-        if sid not in engine.module.SCENARIOS:
+        if sid not in engine.scenarios:
             return 404, {"ok": False, "error": f"{engine_name} has no scenario {sid}"}
         with self.lock:
             try:
@@ -156,9 +159,24 @@ class Dashboard:
                 engine.disconnect()
                 return 500, {"ok": False, "error": f"{type(exc).__name__}: {exc}"}
 
+    raw_dir = aggregate.RESULTS / "raw"
+
+    def study(self):
+        """The index study from results/raw, with the statistics of benchmark.aggregate."""
+        runs = aggregate.load_runs(self.raw_dir)
+        if runs.empty:
+            return {"summary": [], "hypothesis": []}
+        summary = aggregate.summarize(runs)
+        return {"summary": records(summary), "hypothesis": records(aggregate.hypothesis(summary))}
+
     def close(self):
         for engine in self.engines.values():
             engine.disconnect()
+
+
+def records(frame):
+    """DataFrame rows as JSON-safe dicts (NaN -> None)."""
+    return json.loads(frame.to_json(orient="records"))
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -185,6 +203,8 @@ class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         if self.path == "/api/scenarios":
             return self.send_json(200, self.dashboard.scenarios())
+        if self.path == "/api/study":
+            return self.send_json(200, self.dashboard.study())
         if self.path == "/api/status":
             return self.send_json(200, self.dashboard.status())
         return super().do_GET()

@@ -73,9 +73,9 @@ function renderEngines() {
 function renderScenarios() {
   const box = $("#scenarios");
   box.replaceChildren();
-  const ops = ["create", "read", "update", "delete"];
-  for (const op of [...ops, ...new Set(state.scenarios.map((s) => s.operation).filter((o) => !ops.includes(o)))]) {
-    const items = state.scenarios.filter((s) => s.operation === op);
+  const groups = [["create", "C"], ["read", "R"], ["update", "U"], ["delete", "D"], ["semi-structured", "J"]];
+  for (const [op, prefix] of groups) {
+    const items = state.scenarios.filter((s) => s.id[0] === prefix);
     if (!items.length) continue;
     const groupBox = el("input", { type: "checkbox", checked: true, "data-group": op });
     const group = el("div", { class: "group" },
@@ -325,6 +325,94 @@ function renderResults() {
   }
 }
 
+/* ---------- index study (saved CLI runs) ---------- */
+
+async function loadStudy() {
+  try {
+    state.study = await (await fetch("/api/study", { cache: "no-store" })).json();
+  } catch {
+    state.study = { summary: [], hypothesis: [] };
+  }
+  const sizes = [...new Set(state.study.summary.map((r) => r.dataset_size))]
+    .sort((a, b) => ["S", "M", "L", "XL"].indexOf(a) - ["S", "M", "L", "XL"].indexOf(b));
+  const select = $("#study-size");
+  const current = select.value;
+  select.replaceChildren(...sizes.map((size) => el("option", { value: size }, `Size ${size}`)));
+  if (sizes.includes(current)) select.value = current;
+  renderStudy();
+}
+
+function renderStudy() {
+  const study = state.study || { summary: [], hypothesis: [] };
+  const size = $("#study-size").value;
+  const rows = study.summary.filter((r) => r.dataset_size === size);
+  $("#study-empty").hidden = rows.length > 0;
+  $("#study-body").hidden = rows.length === 0;
+  if (!rows.length) return;
+
+  const hyp = $("#hypothesis tbody");
+  hyp.replaceChildren(...study.hypothesis.filter((h) => h.dataset_size === size || h.hypothesis.startsWith("H3"))
+    .map((h) => el("tr", {},
+      el("td", {}, h.hypothesis), el("td", {}, label(h.engine)), el("td", {}, h.dataset_size),
+      el("td", { class: "num" }, h.geomean_speedup === null ? "–" : `${h.geomean_speedup.toFixed(2)}×`),
+      el("td", {}, el("span", { class: "verdict " + (h.verdict === "supported" ? "supported" : h.verdict === "not supported" ? "not" : "") }, h.verdict)),
+      el("td", { class: "wrap" }, h.scenarios))));
+
+  const engines = sortEngines(new Set(rows.map((r) => r.engine)));
+  const sids = [...new Set(rows.map((r) => r.scenario_id))]
+    .sort((a, b) => state.scenarios.findIndex((s) => s.id === a) - state.scenarios.findIndex((s) => s.id === b));
+  const find = (sid, engine) => rows.find((r) => r.scenario_id === sid && r.engine === engine);
+
+  const tbody = $("#study-table tbody");
+  tbody.replaceChildren();
+  for (const sid of sids) {
+    engines.filter((e) => find(sid, e)).forEach((engine, i) => {
+      const r = find(sid, engine);
+      tbody.append(el("tr", { class: i === 0 ? "first" : "" },
+        el("td", {}, i === 0 ? scenarioTitle(sid) : ""),
+        el("td", {}, el("span", { class: "engine-cell" },
+          el("span", { class: "swatch", style: `background:${engineColor(engine)}` }), label(engine))),
+        el("td", { class: "num" }, `${r.n_noindex} / ${r.n_indexed}`),
+        el("td", { class: "num" }, fmt(r.median_noindex)), el("td", { class: "num" }, fmt(r.median_indexed)),
+        el("td", { class: "num" + (r.change !== "no significant change" ? " best" : "") },
+          r.speedup === null ? "–" : `${r.speedup.toFixed(2)}×`),
+        el("td", { class: "num" }, r.p_value_log === null ? "–" : r.p_value_log < 0.001 ? "<0.001" : r.p_value_log.toFixed(3)),
+        el("td", {}, r.change)));
+    });
+  }
+
+  if (!window.Chart) return;
+  chartDefaults();
+  replaceChart("speedup", {
+    type: "bar",
+    data: {
+      labels: sids,
+      datasets: engines.map((engine) => ({
+        label: label(engine), data: sids.map((sid) => find(sid, engine)?.speedup ?? null),
+        backgroundColor: engineColor(engine), borderRadius: 4, borderSkipped: "start",
+        borderColor: css("--surface"), borderWidth: { left: 1, right: 1 },
+        categoryPercentage: 0.75, barPercentage: 0.9, base: 1,
+      })),
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false, animation: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { position: "top", align: "end", labels: { boxWidth: 10, boxHeight: 10 } },
+        tooltip: { callbacks: {
+          title: (items) => scenarioTitle(items[0].label),
+          label: (ctx) => `${ctx.dataset.label}: ${ctx.raw === null ? "n/a" : ctx.raw.toFixed(2) + "×"}`,
+        } },
+      },
+      scales: {
+        x: { grid: { display: false } },
+        y: { type: "logarithmic", title: { display: true, text: "Speedup (×, above 1 = faster with indexes)" },
+          ticks: { callback: (v) => [0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200, 500, 1000].includes(v) ? `${v}×` : "" } },
+      },
+    },
+  });
+}
+
 /* ---------- export ---------- */
 
 function downloadCsv() {
@@ -364,6 +452,7 @@ function initTheme() {
     try { localStorage.setItem("theme", document.documentElement.dataset.theme); } catch { /* ignore */ }
     renderEngines();
     renderResults();
+    renderStudy();
   });
 }
 
@@ -386,6 +475,9 @@ async function init() {
   $("#log").addEventListener("change", renderResults);
   $("#breakdown-scenario").addEventListener("change", renderResults);
   $("#download").addEventListener("click", downloadCsv);
+  $("#study-size").addEventListener("change", renderStudy);
+  $("#study-reload").addEventListener("click", loadStudy);
+  loadStudy();
 
   state.status = await (await fetch("/api/status")).json();
   renderEngines();

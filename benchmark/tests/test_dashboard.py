@@ -62,6 +62,23 @@ def test_failures(api):
     assert api("/api/run", {"scenario": "C1"})[0] == 400
 
 
+def test_study_reads_saved_runs(api, tmp_path):
+    raw = tmp_path / "raw"
+    raw.mkdir()
+    server.Handler.dashboard.raw_dir = raw
+    status, body, _ = api("/api/study")
+    assert status == 200 and body == {"summary": [], "hypothesis": []}
+
+    header = "engine,dataset_size,scenario_id,operation,indexed,run,duration_ms,rows_affected,timestamp\n"
+    for indexed, times in (("false", (10, 11, 12)), ("true", (1, 1.1, 1.2))):
+        rows = "".join(f"fake,S,R2,read,{indexed},{n},{t},5,2026-12-04T00:00:00\n" for n, t in enumerate(times, 1))
+        (raw / f"fake_s_{'indexed' if indexed == 'true' else 'noindex'}_20261204-000000.csv").write_text(header + rows)
+    body = api("/api/study")[1]
+    row, = body["summary"]
+    assert row["scenario_id"] == "R2" and row["change"] == "faster" and round(row["speedup"]) == 10
+    assert any(h["hypothesis"].startswith("H1") for h in body["hypothesis"])
+
+
 def test_status(api):
     status, body, _ = api("/api/status")
     assert status == 200 and body["fake"]["ok"]

@@ -41,6 +41,15 @@ body {
 }
 h1 { font-size: 22px; margin: 0; }
 h2 { font-size: 16px; margin: 0; }
+h3 { font-size: 14px; margin: 20px 0 8px; }
+code { font: 12px ui-monospace, SFMono-Regular, Menlo, monospace; background: var(--surface-2); padding: 1px 5px; border-radius: 4px; }
+.empty { padding: 24px; text-align: center; color: var(--text-2); border: 1px dashed var(--border); border-radius: 10px; margin-top: 12px; }
+.empty[hidden], #study-body[hidden] { display: none; }
+.verdict { display: inline-flex; align-items: center; gap: 6px; }
+.verdict::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--text-2); }
+.verdict.supported::before { background: var(--good); }
+.verdict.not::before { background: var(--bad); }
+td.wrap { white-space: normal; min-width: 220px; font-size: 12px; color: var(--text-2); }
 .muted { color: var(--text-2); }
 .note { font-size: 12px; margin: 8px 0 0; }
 
