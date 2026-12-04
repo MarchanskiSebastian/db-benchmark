@@ -1,6 +1,6 @@
 -- PostgreSQL 16 schema, identical to the reference DDL in generator/schema.sql.
 -- Primary keys, unique constraints and foreign keys only; secondary indexes come in
--- perf/indexes-explain. Unlike InnoDB, PostgreSQL does not index foreign key columns on its
+-- indexes.py (index phase). Unlike InnoDB, PostgreSQL does not index foreign key columns on its
 -- own, so e.g. orders.customer_id has no index in the "before" state (see README.md).
 
 DROP TABLE IF EXISTS shipments, payments, order_items, orders, inventory, product_attributes,

@@ -33,7 +33,7 @@ embed a category and brand. `python -m benchmark.counts` checks that the documen
 embedded arrays add up to the same rows per table as SQL. It prints parse and insert time per collection and compares document
 counts with the input files (exits non-zero on a mismatch).
 
-Only the default `_id` index exists after the load. Secondary indexes come in the index phase.
+Only the default `_id` index exists after the load. Secondary indexes are built by `indexes.py` in the index phase (see `docs/indexing.md`).
 Unlike InnoDB, MongoDB doesn't index reference fields on its own, so `orders.customer_id` (R5, D3)
 is a collection scan in the "before" state.
 

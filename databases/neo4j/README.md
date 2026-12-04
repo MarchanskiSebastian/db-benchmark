@@ -31,7 +31,7 @@ python databases/neo4j/load.py --size s
 3. creates a uniqueness constraint on the id of every label (`customerId`, `addressId`, `categoryId`,
    `brandId`, `supplierId`, `productId`, `orderId`, `paymentId`, `shipmentId`), like the primary keys in
    SQL. Each constraint comes with an index, which is required for id lookups. All other indexes
-   come in the index phase,
+   are built by `indexes.py` in the index phase,
 4. compares node counts per label and relationship counts per type with the CSV files (exits non-zero on a mismatch).
 
 ### Measured import times
