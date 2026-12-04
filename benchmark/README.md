@@ -6,49 +6,42 @@ with `time.perf_counter()`.
 
 ## Scenarios
 
-### Create
+The scenarios, their parameters and the `SCENARIOS` contract every engine implements are defined
+in [`docs/scenarios.md`](../docs/scenarios.md), the single source of truth.
 
-| ID | Scenario                                                  |
-|----|-----------------------------------------------------------|
-| C1 | Insert a single customer                                  |
-| C2 | Insert a product with its category-specific attributes    |
-| C3 | Place an order with 3 items (transaction)                 |
-| C4 | Bulk insert 10k customers                                 |
-| C5 | Bulk insert 10k orders with items                         |
-| C6 | Add a review / rating for a product                       |
+## Usage
 
-### Read
+From the repo root, with the engine's container running and a dataset loaded
+(see `databases/<engine>/README.md`):
 
-| ID | Scenario                                                       |
-|----|----------------------------------------------------------------|
-| R1 | Find products by category and price range                      |
-| R2 | Find GPUs with at least 12 GB VRAM (attribute filter)          |
-| R3 | Orders of a customer with items and product names              |
-| R4 | Top 10 best-selling products in the last 30 days               |
-| R5 | Motherboards compatible with a given CPU (socket match)        |
-| R6 | Monthly revenue per category (aggregation)                     |
+```bash
+python -m benchmark --engine mysql --size s                  # all 24 scenarios
+python -m benchmark --engine mysql,neo4j --size s --check    # several engines, verify state after
+python -m benchmark --engine neo4j --size m --only C1,R4 --runs 5
+```
 
-### Update
+| Option | Default | Meaning |
+|--------|---------|---------|
+| `--engine` | required | comma-separated folder names under `databases/` that have a `scenarios.py` |
+| `--size` | required | `s`, `m`, `l`, `xl`: the size that is loaded, written to `dataset_size` (the runner does not load data) |
+| `--only` | all | comma-separated scenario ids |
+| `--runs` | 3 | measured runs per scenario |
+| `--warmup` | 1 | untimed runs per scenario before the measured ones, not written to the CSV |
+| `--indexed` | off | writes `indexed=true`; pass it when running after the index phase |
+| `--check` | off | compares the engine's `fingerprint()` before and after, fails if anything was left behind |
+| `--out` | `results/raw` | output directory |
 
-| ID | Scenario                                                  |
-|----|-----------------------------------------------------------|
-| U1 | Change the price of a single product                      |
-| U2 | Raise prices by 10% for one brand in one category         |
-| U3 | Change order status to shipped and set shipment date      |
-| U4 | Decrease inventory after an order                         |
-| U5 | Update a product attribute (e.g. boost clock)             |
-| U6 | Bulk update status of orders older than 1 year            |
+For each run the runner calls `setup` (untimed), `run` (timed with `time.perf_counter()`) and
+`cleanup` (untimed), with a fresh copy of the scenario's params. A run that raises is rolled back
+(where the connection supports it), cleaned up, reported as `FAIL` and left out of the CSV; the
+other runs and scenarios continue and the exit code is 1.
 
-### Delete
+The warm-up run exists because the first execution of a query pays for parsing and planning: on
+Neo4j it was 10 to 30 times slower than the next two (e.g. R1 157 ms vs 7 ms at size S), which
+would skew a 3-run median. Pass `--warmup 0` to measure cold runs.
 
-| ID | Scenario                                                  |
-|----|-----------------------------------------------------------|
-| D1 | Delete a single review                                    |
-| D2 | Delete a cancelled order with its items                   |
-| D3 | Delete a customer with addresses and orders (cascade)     |
-| D4 | Delete discontinued products and their attributes         |
-| D5 | Delete shipments older than 2 years                       |
-| D6 | Delete out-of-stock inventory rows                        |
+Engine connections are set up in `CONNECT` in `benchmark/runner.py` (MySQL in autocommit mode);
+an engine that is not listed gets `load.connect()` from its own folder.
 
 ## Method
 
@@ -59,7 +52,9 @@ with `time.perf_counter()`.
 
 ## Output
 
-One CSV row per run, written to `results/raw/` (git-ignored); aggregated results go to `results/`.
+One CSV file per engine and invocation, `results/raw/<engine>_<size>_<indexed|noindex>_<YYYYmmdd-HHMMSS>.csv`
+(git-ignored), one row per measured run; aggregated results go to `results/`. `duration_ms` has
+microsecond precision, `rows_affected` is the row count or number of rows returned by `run`.
 
 ```
 engine,dataset_size,scenario_id,operation,indexed,run,duration_ms,rows_affected,timestamp
