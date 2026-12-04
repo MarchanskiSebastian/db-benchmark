@@ -81,14 +81,15 @@ pytest benchmark/tests
 
 ## Progress
 
-| Branch                  | Area                                   | Status      |
-|-------------------------|----------------------------------------|-------------|
-| `feat/postgres-setup`   | PostgreSQL container and plan          | In review   |
-| `feat/mysql-setup`      | MySQL container, import, scenarios     | ✅ Done     |
-| `feat/mongodb-setup`    | MongoDB container, import, scenarios   | ✅ Done     |
-| `feat/neo4j-setup`      | Neo4j container, import, scenarios     | ✅ Done     |
-| `feat/data-generator`   | 12-table schema and data generator     | ✅ Done     |
-| `feat/benchmark-runner` | 24 CRUD scenarios and runner           | In review   |
-| indexes                 | Index comparison before / after        | Planned     |
-| scalability             | S / M / L / XL tests                   | Planned     |
-| report                  | Final report and charts                | Planned     |
+| Branch                         | Area                                     | Status  |
+|--------------------------------|------------------------------------------|---------|
+| `feat/data-generator`          | 12-table schema and data generator       | ✅ Done |
+| `feat/postgres-engine`         | PostgreSQL schema, import, scenarios     | ✅ Done |
+| `feat/mysql-setup`             | MySQL container, import, scenarios       | ✅ Done |
+| `feat/mongodb-import-scenarios`| MongoDB replica set, import, scenarios   | ✅ Done |
+| `feat/neo4j-setup`             | Neo4j container, import, scenarios       | ✅ Done |
+| `docs/test-scenarios`          | 24 CRUD scenarios ([`docs/scenarios.md`](docs/scenarios.md)) | ✅ Done |
+| `feat/scenario-runner`         | Shared benchmark runner                  | ✅ Done |
+| indexes                        | Index comparison before / after          | Planned |
+| scalability                    | S / M / L / XL tests                     | Planned |
+| report                         | Final report and charts                  | Planned |
