@@ -76,6 +76,7 @@ Load the dataset into an engine (see `databases/<engine>/README.md`), then run t
 
 ```bash
 python -m benchmark --engine mysql --size s
+python -m benchmark.dashboard        # web page on http://127.0.0.1:8000
 pytest benchmark/tests
 ```
 
