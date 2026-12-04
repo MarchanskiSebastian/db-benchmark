@@ -10,7 +10,10 @@ services:
       # Heap + page cache stay well below DB_MEMORY to leave room for the JVM and OS.
       NEO4J_server_memory_heap_initial__size: 1G
       NEO4J_server_memory_heap_max__size: 1G
-      NEO4J_server_memory_pagecache_size: 2G
+      NEO4J_server_memory_pagecache_size: 1500M
+      # Caps off-heap transaction state so a large write at XL fails instead of the container
+      # being OOM-killed.
+      NEO4J_db_memory_transaction_total_max: 1G
       # Used by neo4j-admin import, which runs in a separate JVM.
       HEAP_SIZE: 2G
     ports:

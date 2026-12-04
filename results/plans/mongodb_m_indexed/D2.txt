@@ -1,0 +1,139 @@
+{
+ "explainVersion": "1",
+ "queryPlanner": {
+  "namespace": "store.customers",
+  "indexFilterSet": false,
+  "parsedQuery": {
+   "$and": [
+    {
+     "last_name": {
+      "$eq": "Tempbench"
+     }
+    },
+    {
+     "created_at": {
+      "$lt": "2020-01-01 00:00:00"
+     }
+    }
+   ]
+  },
+  "queryHash": "D2B0946A",
+  "planCacheKey": "6E89F042",
+  "optimizationTimeMillis": 0,
+  "maxIndexedOrSolutionsReached": false,
+  "maxIndexedAndSolutionsReached": false,
+  "maxScansToExplodeReached": false,
+  "winningPlan": {
+   "stage": "BATCHED_DELETE",
+   "inputStage": {
+    "stage": "FETCH",
+    "inputStage": {
+     "stage": "IXSCAN",
+     "keyPattern": {
+      "last_name": 1,
+      "created_at": 1
+     },
+     "indexName": "idx_customers_last_name",
+     "isMultiKey": false,
+     "multiKeyPaths": {
+      "last_name": [],
+      "created_at": []
+     },
+     "isUnique": false,
+     "isSparse": false,
+     "isPartial": false,
+     "indexVersion": 2,
+     "direction": "forward",
+     "indexBounds": {
+      "last_name": [
+       "[\"Tempbench\", \"Tempbench\"]"
+      ],
+      "created_at": [
+       "[new Date(-9223372036854775808), new Date(1577836800000))"
+      ]
+     }
+    }
+   }
+  },
+  "rejectedPlans": []
+ },
+ "executionStats": {
+  "executionSuccess": true,
+  "nReturned": 0,
+  "executionTimeMillis": 1,
+  "totalKeysExamined": 1000,
+  "totalDocsExamined": 1000,
+  "executionStages": {
+   "stage": "BATCHED_DELETE",
+   "nReturned": 0,
+   "executionTimeMillisEstimate": 0,
+   "works": 1001,
+   "advanced": 0,
+   "needTime": 1000,
+   "needYield": 0,
+   "saveState": 1,
+   "restoreState": 1,
+   "isEOF": 1,
+   "nWouldDelete": 1000,
+   "inputStage": {
+    "stage": "FETCH",
+    "nReturned": 1000,
+    "executionTimeMillisEstimate": 0,
+    "works": 1001,
+    "advanced": 1000,
+    "needTime": 0,
+    "needYield": 0,
+    "saveState": 1,
+    "restoreState": 1,
+    "isEOF": 1,
+    "docsExamined": 1000,
+    "alreadyHasObj": 0,
+    "inputStage": {
+     "stage": "IXSCAN",
+     "nReturned": 1000,
+     "executionTimeMillisEstimate": 0,
+     "works": 1001,
+     "advanced": 1000,
+     "needTime": 0,
+     "needYield": 0,
+     "saveState": 1,
+     "restoreState": 1,
+     "isEOF": 1,
+     "keyPattern": {
+      "last_name": 1,
+      "created_at": 1
+     },
+     "indexName": "idx_customers_last_name",
+     "isMultiKey": false,
+     "multiKeyPaths": {
+      "last_name": [],
+      "created_at": []
+     },
+     "isUnique": false,
+     "isSparse": false,
+     "isPartial": false,
+     "indexVersion": 2,
+     "direction": "forward",
+     "indexBounds": {
+      "last_name": [
+       "[\"Tempbench\", \"Tempbench\"]"
+      ],
+      "created_at": [
+       "[new Date(-9223372036854775808), new Date(1577836800000))"
+      ]
+     },
+     "keysExamined": 1000,
+     "seeks": 1,
+     "dupsTested": 0,
+     "dupsDropped": 0
+    }
+   }
+  }
+ },
+ "serverInfo": {
+  "host": "0bddc693a22f",
+  "port": 27017,
+  "version": "7.0.48",
+  "gitVersion": "6937736f0539a5d4c8edb2970255b9369cb385a5"
+ }
+}

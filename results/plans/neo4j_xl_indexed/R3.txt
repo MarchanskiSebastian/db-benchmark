@@ -1,0 +1,7 @@
++ProduceResults@neo4j  id, `p.name`, `p.price`  (est 55, rows 20, db hits 0)
+  +Projection@neo4j  p.name AS `p.name`  (est 55, rows 20, db hits 20)
+    +PartialTop@neo4j  `p.price` ASC, id ASC LIMIT $limit  (est 55, rows 20, db hits 0)
+      +Projection@neo4j  cache[p.price] AS `p.price`, p.productId AS id  (est 55, rows 27, db hits 27)
+        +Filter@neo4j  anon_1.name = $category AND anon_1:Category  (est 55, rows 27, db hits 228)
+          +Expand(All)@neo4j  (p)-[anon_0:BELONGS_TO]->(anon_1)  (est 772, rows 201, db hits 1185)
+            +NodeIndexSeekByRange@neo4j  RANGE INDEX p:Product(price) WHERE price >= $min_price AND price <= $max_price, cache[p.price]  (est 772, rows 201, db hits 202)

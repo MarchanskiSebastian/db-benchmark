@@ -4,5 +4,3 @@ data/*
 __pycache__/
 .venv/
 *.log
-results/*
-!results/.gitkeep

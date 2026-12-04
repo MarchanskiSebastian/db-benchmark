@@ -1,0 +1,105 @@
+{
+ "explainVersion": "1",
+ "queryPlanner": {
+  "namespace": "store.products",
+  "indexFilterSet": false,
+  "parsedQuery": {
+   "$and": [
+    {
+     "brand.name": {
+      "$eq": "MSI"
+     }
+    },
+    {
+     "category.name": {
+      "$eq": "GPU"
+     }
+    }
+   ]
+  },
+  "queryHash": "FA017C9D",
+  "planCacheKey": "FA017C9D",
+  "optimizationTimeMillis": 0,
+  "maxIndexedOrSolutionsReached": false,
+  "maxIndexedAndSolutionsReached": false,
+  "maxScansToExplodeReached": false,
+  "winningPlan": {
+   "stage": "UPDATE",
+   "inputStage": {
+    "stage": "COLLSCAN",
+    "filter": {
+     "$and": [
+      {
+       "brand.name": {
+        "$eq": "MSI"
+       }
+      },
+      {
+       "category.name": {
+        "$eq": "GPU"
+       }
+      }
+     ]
+    },
+    "direction": "forward"
+   }
+  },
+  "rejectedPlans": []
+ },
+ "executionStats": {
+  "executionSuccess": true,
+  "nReturned": 0,
+  "executionTimeMillis": 19,
+  "totalKeysExamined": 0,
+  "totalDocsExamined": 50000,
+  "executionStages": {
+   "stage": "UPDATE",
+   "nReturned": 0,
+   "executionTimeMillisEstimate": 1,
+   "works": 50001,
+   "advanced": 0,
+   "needTime": 50000,
+   "needYield": 0,
+   "saveState": 50,
+   "restoreState": 50,
+   "isEOF": 1,
+   "nMatched": 539,
+   "nWouldModify": 539,
+   "nWouldUpsert": 0,
+   "inputStage": {
+    "stage": "COLLSCAN",
+    "filter": {
+     "$and": [
+      {
+       "brand.name": {
+        "$eq": "MSI"
+       }
+      },
+      {
+       "category.name": {
+        "$eq": "GPU"
+       }
+      }
+     ]
+    },
+    "nReturned": 539,
+    "executionTimeMillisEstimate": 1,
+    "works": 50001,
+    "advanced": 539,
+    "needTime": 49461,
+    "needYield": 0,
+    "saveState": 589,
+    "restoreState": 589,
+    "isEOF": 1,
+    "direction": "forward",
+    "docsExamined": 50000
+   }
+  }
+ },
+ "serverInfo": {
+  "host": "8793eb9f2299",
+  "port": 27017,
+  "version": "7.0.48",
+  "gitVersion": "6937736f0539a5d4c8edb2970255b9369cb385a5"
+ }
+}

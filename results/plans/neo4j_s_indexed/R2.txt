@@ -1,0 +1,4 @@
++ProduceResults@neo4j  `c.customerId`, `c.first_name`, `c.last_name`, `c.email`  (est 2, rows 6, db hits 0)
+  +Projection@neo4j  cache[c.customerId] AS `c.customerId`, cache[c.first_name] AS `c.first_name`, cache[c.last_name] AS `c.last_name`, cache[c.email] AS `c.email`  (est 2, rows 6, db hits 0)
+    +CacheProperties@neo4j  cache[c.customerId], cache[c.first_name], cache[c.email]  (est 2, rows 6, db hits 18)
+      +NodeIndexSeek@neo4j  RANGE INDEX c:Customer(last_name) WHERE last_name = $last_name, cache[c.last_name]  (est 2, rows 6, db hits 7)

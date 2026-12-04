@@ -1,0 +1,7 @@
+-> Sort: p.price, p.id  (actual time=0.339..0.34 rows=8 loops=1)
+    -> Stream results  (cost=69 rows=50) (actual time=0.0552..0.325 rows=8 loops=1)
+        -> Nested loop inner join  (cost=69 rows=50) (actual time=0.0524..0.32 rows=8 loops=1)
+            -> Filter: (s.memory_type = 'GDDR7')  (cost=51.5 rows=50) (actual time=0.0429..0.297 rows=8 loops=1)
+                -> Table scan on s  (cost=51.5 rows=500) (actual time=0.0206..0.271 rows=500 loops=1)
+            -> Single-row index lookup on p using PRIMARY (id=s.product_id)  (cost=0.252 rows=1) (actual time=0.00242..0.00245 rows=1 loops=8)
+

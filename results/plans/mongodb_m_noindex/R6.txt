@@ -1,0 +1,138 @@
+{
+ "explainVersion": "1",
+ "stages": [
+  {
+   "$cursor": {
+    "queryPlanner": {
+     "namespace": "store.products",
+     "indexFilterSet": false,
+     "parsedQuery": {
+      "_id": {
+       "$eq": 1
+      }
+     },
+     "queryHash": "C4BA3D8F",
+     "planCacheKey": "639803EA",
+     "optimizationTimeMillis": 0,
+     "maxIndexedOrSolutionsReached": false,
+     "maxIndexedAndSolutionsReached": false,
+     "maxScansToExplodeReached": false,
+     "winningPlan": {
+      "stage": "PROJECTION_DEFAULT",
+      "transformBy": {
+       "specs.socket": 1,
+       "_id": 0
+      },
+      "inputStage": {
+       "stage": "IDHACK"
+      }
+     },
+     "rejectedPlans": []
+    },
+    "executionStats": {
+     "executionSuccess": true,
+     "nReturned": 1,
+     "executionTimeMillis": 1,
+     "totalKeysExamined": 1,
+     "totalDocsExamined": 1,
+     "executionStages": {
+      "stage": "PROJECTION_DEFAULT",
+      "nReturned": 1,
+      "executionTimeMillisEstimate": 0,
+      "works": 2,
+      "advanced": 1,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 1,
+      "restoreState": 1,
+      "isEOF": 1,
+      "transformBy": {
+       "specs.socket": 1,
+       "_id": 0
+      },
+      "inputStage": {
+       "stage": "IDHACK",
+       "nReturned": 1,
+       "executionTimeMillisEstimate": 0,
+       "works": 2,
+       "advanced": 1,
+       "needTime": 0,
+       "needYield": 0,
+       "saveState": 1,
+       "restoreState": 1,
+       "isEOF": 1,
+       "keysExamined": 1,
+       "docsExamined": 1
+      }
+     }
+    }
+   },
+   "nReturned": 1,
+   "executionTimeMillisEstimate": 0
+  },
+  {
+   "$lookup": {
+    "from": "products",
+    "as": "boards",
+    "let": {
+     "socket": "$specs.socket"
+    },
+    "pipeline": [
+     {
+      "$match": {
+       "category.name": "Motherboard",
+       "$expr": {
+        "$eq": [
+         "$specs.socket",
+         "$$socket"
+        ]
+       }
+      }
+     },
+     {
+      "$project": {
+       "name": 1,
+       "price": 1
+      }
+     }
+    ],
+    "unwinding": {
+     "preserveNullAndEmptyArrays": false
+    }
+   },
+   "totalDocsExamined": 2500,
+   "totalKeysExamined": 0,
+   "collectionScans": 1,
+   "indexesUsed": [],
+   "nReturned": 42,
+   "executionTimeMillisEstimate": 1
+  },
+  {
+   "$replaceRoot": {
+    "newRoot": "$boards"
+   },
+   "nReturned": 42,
+   "executionTimeMillisEstimate": 1
+  },
+  {
+   "$sort": {
+    "sortKey": {
+     "price": 1,
+     "_id": 1
+    }
+   },
+   "totalDataSizeSortedBytesEstimate": 10625,
+   "usedDisk": false,
+   "spills": 0,
+   "spilledDataStorageSize": 0,
+   "nReturned": 42,
+   "executionTimeMillisEstimate": 1
+  }
+ ],
+ "serverInfo": {
+  "host": "0bddc693a22f",
+  "port": 27017,
+  "version": "7.0.48",
+  "gitVersion": "6937736f0539a5d4c8edb2970255b9369cb385a5"
+ }
+}

@@ -1,0 +1,217 @@
+{
+ "explainVersion": "1",
+ "stages": [
+  {
+   "$cursor": {
+    "queryPlanner": {
+     "namespace": "store.orders",
+     "indexFilterSet": false,
+     "parsedQuery": {
+      "$and": [
+       {
+        "created_at": {
+         "$lt": "2026-06-30 00:00:00"
+        }
+       },
+       {
+        "created_at": {
+         "$gte": "2026-05-31 00:00:00"
+        }
+       },
+       {
+        "status": {
+         "$not": {
+          "$eq": "cancelled"
+         }
+        }
+       }
+      ]
+     },
+     "queryHash": "5C9D856F",
+     "planCacheKey": "E6115A90",
+     "optimizationTimeMillis": 0,
+     "maxIndexedOrSolutionsReached": false,
+     "maxIndexedAndSolutionsReached": false,
+     "maxScansToExplodeReached": false,
+     "winningPlan": {
+      "stage": "PROJECTION_SIMPLE",
+      "transformBy": {
+       "items": 1,
+       "_id": 0
+      },
+      "inputStage": {
+       "stage": "COLLSCAN",
+       "filter": {
+        "$and": [
+         {
+          "created_at": {
+           "$lt": "2026-06-30 00:00:00"
+          }
+         },
+         {
+          "created_at": {
+           "$gte": "2026-05-31 00:00:00"
+          }
+         },
+         {
+          "status": {
+           "$not": {
+            "$eq": "cancelled"
+           }
+          }
+         }
+        ]
+       },
+       "direction": "forward"
+      }
+     },
+     "rejectedPlans": []
+    },
+    "executionStats": {
+     "executionSuccess": true,
+     "nReturned": 11739,
+     "executionTimeMillis": 97,
+     "totalKeysExamined": 0,
+     "totalDocsExamined": 200000,
+     "executionStages": {
+      "stage": "PROJECTION_SIMPLE",
+      "nReturned": 11739,
+      "executionTimeMillisEstimate": 5,
+      "works": 200001,
+      "advanced": 11739,
+      "needTime": 188261,
+      "needYield": 0,
+      "saveState": 201,
+      "restoreState": 201,
+      "isEOF": 1,
+      "transformBy": {
+       "items": 1,
+       "_id": 0
+      },
+      "inputStage": {
+       "stage": "COLLSCAN",
+       "filter": {
+        "$and": [
+         {
+          "created_at": {
+           "$lt": "2026-06-30 00:00:00"
+          }
+         },
+         {
+          "created_at": {
+           "$gte": "2026-05-31 00:00:00"
+          }
+         },
+         {
+          "status": {
+           "$not": {
+            "$eq": "cancelled"
+           }
+          }
+         }
+        ]
+       },
+       "nReturned": 11739,
+       "executionTimeMillisEstimate": 5,
+       "works": 200001,
+       "advanced": 11739,
+       "needTime": 188261,
+       "needYield": 0,
+       "saveState": 201,
+       "restoreState": 201,
+       "isEOF": 1,
+       "direction": "forward",
+       "docsExamined": 200000
+      }
+     }
+    }
+   },
+   "nReturned": 11739,
+   "executionTimeMillisEstimate": 83
+  },
+  {
+   "$unwind": {
+    "path": "$items"
+   },
+   "nReturned": 29358,
+   "executionTimeMillisEstimate": 85
+  },
+  {
+   "$group": {
+    "_id": "$items.product_id",
+    "sold": {
+     "$sum": "$items.quantity"
+    }
+   },
+   "maxAccumulatorMemoryUsageBytes": {
+    "sold": 237216
+   },
+   "totalOutputDataSizeBytes": 605395,
+   "usedDisk": false,
+   "spills": 0,
+   "spilledDataStorageSize": 0,
+   "numBytesSpilledEstimate": 0,
+   "spilledRecords": 0,
+   "nReturned": 2471,
+   "executionTimeMillisEstimate": 94
+  },
+  {
+   "$sort": {
+    "sortKey": {
+     "sold": -1,
+     "_id": 1
+    },
+    "limit": 10
+   },
+   "totalDataSizeSortedBytesEstimate": 3250,
+   "usedDisk": false,
+   "spills": 0,
+   "spilledDataStorageSize": 0,
+   "nReturned": 10,
+   "executionTimeMillisEstimate": 94
+  },
+  {
+   "$lookup": {
+    "from": "products",
+    "as": "product",
+    "localField": "_id",
+    "foreignField": "_id",
+    "let": {},
+    "pipeline": [
+     {
+      "$project": {
+       "name": 1
+      }
+     }
+    ]
+   },
+   "totalDocsExamined": 10,
+   "totalKeysExamined": 10,
+   "collectionScans": 0,
+   "indexesUsed": [
+    "_id_"
+   ],
+   "nReturned": 10,
+   "executionTimeMillisEstimate": 97
+  },
+  {
+   "$project": {
+    "_id": true,
+    "sold": true,
+    "name": {
+     "$first": [
+      "$product.name"
+     ]
+    }
+   },
+   "nReturned": 10,
+   "executionTimeMillisEstimate": 97
+  }
+ ],
+ "serverInfo": {
+  "host": "0bddc693a22f",
+  "port": 27017,
+  "version": "7.0.48",
+  "gitVersion": "6937736f0539a5d4c8edb2970255b9369cb385a5"
+ }
+}

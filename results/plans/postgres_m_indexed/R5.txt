@@ -1,0 +1,25 @@
+Sort  (cost=154.32..154.38 rows=23 width=79) (actual time=0.183..0.185 rows=26 loops=1)
+  Sort Key: o.created_at DESC, o.id, oi.id
+  Sort Method: quicksort  Memory: 27kB
+  Buffers: shared hit=128 read=3
+  ->  Nested Loop  (cost=5.19..153.80 rows=23 width=79) (actual time=0.035..0.170 rows=26 loops=1)
+        Buffers: shared hit=128 read=3
+        ->  Nested Loop  (cost=4.91..146.95 rows=23 width=47) (actual time=0.033..0.104 rows=26 loops=1)
+              Buffers: shared hit=50 read=3
+              ->  Bitmap Heap Scan on orders o  (cost=4.49..38.90 rows=9 width=28) (actual time=0.026..0.035 rows=10 loops=1)
+                    Recheck Cond: (customer_id = 1)
+                    Heap Blocks: exact=10
+                    Buffers: shared hit=10 read=3
+                    ->  Bitmap Index Scan on idx_orders_customer_created  (cost=0.00..4.49 rows=9 width=0) (actual time=0.022..0.023 rows=10 loops=1)
+                          Index Cond: (customer_id = 1)
+                          Buffers: shared read=3
+              ->  Index Scan using order_items_order_id_product_id_key on order_items oi  (cost=0.42..11.97 rows=3 width=23) (actual time=0.006..0.006 rows=3 loops=10)
+                    Index Cond: (order_id = o.id)
+                    Buffers: shared hit=40
+        ->  Index Scan using products_pkey on products pr  (cost=0.28..0.30 rows=1 width=36) (actual time=0.002..0.002 rows=1 loops=26)
+              Index Cond: (id = oi.product_id)
+              Buffers: shared hit=78
+Planning:
+  Buffers: shared hit=52
+Planning Time: 0.262 ms
+Execution Time: 0.200 ms

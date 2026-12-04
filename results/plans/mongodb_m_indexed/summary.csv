@@ -1,0 +1,10 @@
+engine,dataset_size,indexed,scenario_id,indexes_used
+mongodb,M,true,R2,idx_customers_last_name
+mongodb,M,true,R3,idx_products_category_price
+mongodb,M,true,R4,idx_orders_created
+mongodb,M,true,R5,idx_orders_customer_created
+mongodb,M,true,R6,idx_products_socket
+mongodb,M,true,U2,idx_products_category_price idx_products_brand_category
+mongodb,M,true,D2,idx_customers_last_name
+mongodb,M,true,J1,idx_specs_memory_type
+mongodb,M,true,J2,idx_specs_vram

@@ -1,0 +1,158 @@
+{
+ "explainVersion": "1",
+ "queryPlanner": {
+  "namespace": "store.products",
+  "indexFilterSet": false,
+  "parsedQuery": {
+   "specs.memory_type": {
+    "$eq": "GDDR7"
+   }
+  },
+  "queryHash": "C8376DED",
+  "planCacheKey": "54DEEEE7",
+  "optimizationTimeMillis": 0,
+  "maxIndexedOrSolutionsReached": false,
+  "maxIndexedAndSolutionsReached": false,
+  "maxScansToExplodeReached": false,
+  "winningPlan": {
+   "stage": "SORT",
+   "sortPattern": {
+    "price": 1,
+    "_id": 1
+   },
+   "memLimit": 104857600,
+   "type": "simple",
+   "inputStage": {
+    "stage": "PROJECTION_SIMPLE",
+    "transformBy": {
+     "name": 1,
+     "price": 1
+    },
+    "inputStage": {
+     "stage": "FETCH",
+     "inputStage": {
+      "stage": "IXSCAN",
+      "keyPattern": {
+       "specs.memory_type": 1
+      },
+      "indexName": "idx_specs_memory_type",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "specs.memory_type": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "indexBounds": {
+       "specs.memory_type": [
+        "[\"GDDR7\", \"GDDR7\"]"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "rejectedPlans": []
+ },
+ "executionStats": {
+  "executionSuccess": true,
+  "nReturned": 87,
+  "executionTimeMillis": 0,
+  "totalKeysExamined": 87,
+  "totalDocsExamined": 87,
+  "executionStages": {
+   "stage": "SORT",
+   "nReturned": 87,
+   "executionTimeMillisEstimate": 0,
+   "works": 176,
+   "advanced": 87,
+   "needTime": 88,
+   "needYield": 0,
+   "saveState": 0,
+   "restoreState": 0,
+   "isEOF": 1,
+   "sortPattern": {
+    "price": 1,
+    "_id": 1
+   },
+   "memLimit": 104857600,
+   "type": "simple",
+   "totalDataSizeSorted": 15917,
+   "usedDisk": false,
+   "spills": 0,
+   "spilledDataStorageSize": 0,
+   "inputStage": {
+    "stage": "PROJECTION_SIMPLE",
+    "nReturned": 87,
+    "executionTimeMillisEstimate": 0,
+    "works": 88,
+    "advanced": 87,
+    "needTime": 0,
+    "needYield": 0,
+    "saveState": 0,
+    "restoreState": 0,
+    "isEOF": 1,
+    "transformBy": {
+     "name": 1,
+     "price": 1
+    },
+    "inputStage": {
+     "stage": "FETCH",
+     "nReturned": 87,
+     "executionTimeMillisEstimate": 0,
+     "works": 88,
+     "advanced": 87,
+     "needTime": 0,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "docsExamined": 87,
+     "alreadyHasObj": 0,
+     "inputStage": {
+      "stage": "IXSCAN",
+      "nReturned": 87,
+      "executionTimeMillisEstimate": 0,
+      "works": 88,
+      "advanced": 87,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "keyPattern": {
+       "specs.memory_type": 1
+      },
+      "indexName": "idx_specs_memory_type",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "specs.memory_type": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "indexBounds": {
+       "specs.memory_type": [
+        "[\"GDDR7\", \"GDDR7\"]"
+       ]
+      },
+      "keysExamined": 87,
+      "seeks": 1,
+      "dupsTested": 0,
+      "dupsDropped": 0
+     }
+    }
+   }
+  }
+ },
+ "serverInfo": {
+  "host": "bfee0fe823c4",
+  "port": 27017,
+  "version": "7.0.48",
+  "gitVersion": "6937736f0539a5d4c8edb2970255b9369cb385a5"
+ }
+}

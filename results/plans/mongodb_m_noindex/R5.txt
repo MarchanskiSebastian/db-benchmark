@@ -1,0 +1,177 @@
+{
+ "explainVersion": "1",
+ "stages": [
+  {
+   "$cursor": {
+    "queryPlanner": {
+     "namespace": "store.orders",
+     "indexFilterSet": false,
+     "parsedQuery": {
+      "customer_id": {
+       "$eq": 1
+      }
+     },
+     "queryHash": "C925FE31",
+     "planCacheKey": "C925FE31",
+     "optimizationTimeMillis": 0,
+     "maxIndexedOrSolutionsReached": false,
+     "maxIndexedAndSolutionsReached": false,
+     "maxScansToExplodeReached": false,
+     "winningPlan": {
+      "stage": "SORT",
+      "sortPattern": {
+       "created_at": -1,
+       "_id": 1
+      },
+      "memLimit": 104857600,
+      "type": "simple",
+      "inputStage": {
+       "stage": "PROJECTION_SIMPLE",
+       "transformBy": {
+        "_id": 1,
+        "created_at": 1,
+        "items": 1,
+        "status": 1,
+        "total_amount": 1
+       },
+       "inputStage": {
+        "stage": "COLLSCAN",
+        "filter": {
+         "customer_id": {
+          "$eq": 1
+         }
+        },
+        "direction": "forward"
+       }
+      }
+     },
+     "rejectedPlans": []
+    },
+    "executionStats": {
+     "executionSuccess": true,
+     "nReturned": 10,
+     "executionTimeMillis": 62,
+     "totalKeysExamined": 0,
+     "totalDocsExamined": 200000,
+     "executionStages": {
+      "stage": "SORT",
+      "nReturned": 10,
+      "executionTimeMillisEstimate": 3,
+      "works": 200012,
+      "advanced": 10,
+      "needTime": 200001,
+      "needYield": 0,
+      "saveState": 201,
+      "restoreState": 201,
+      "isEOF": 1,
+      "sortPattern": {
+       "created_at": -1,
+       "_id": 1
+      },
+      "memLimit": 104857600,
+      "type": "simple",
+      "totalDataSizeSorted": 3780,
+      "usedDisk": false,
+      "spills": 0,
+      "spilledDataStorageSize": 0,
+      "inputStage": {
+       "stage": "PROJECTION_SIMPLE",
+       "nReturned": 10,
+       "executionTimeMillisEstimate": 3,
+       "works": 200001,
+       "advanced": 10,
+       "needTime": 199990,
+       "needYield": 0,
+       "saveState": 201,
+       "restoreState": 201,
+       "isEOF": 1,
+       "transformBy": {
+        "_id": 1,
+        "created_at": 1,
+        "items": 1,
+        "status": 1,
+        "total_amount": 1
+       },
+       "inputStage": {
+        "stage": "COLLSCAN",
+        "filter": {
+         "customer_id": {
+          "$eq": 1
+         }
+        },
+        "nReturned": 10,
+        "executionTimeMillisEstimate": 3,
+        "works": 200001,
+        "advanced": 10,
+        "needTime": 199990,
+        "needYield": 0,
+        "saveState": 201,
+        "restoreState": 201,
+        "isEOF": 1,
+        "direction": "forward",
+        "docsExamined": 200000
+       }
+      }
+     }
+    }
+   },
+   "nReturned": 10,
+   "executionTimeMillisEstimate": 61
+  },
+  {
+   "$unwind": {
+    "path": "$items"
+   },
+   "nReturned": 26,
+   "executionTimeMillisEstimate": 61
+  },
+  {
+   "$lookup": {
+    "from": "products",
+    "as": "product",
+    "localField": "items.product_id",
+    "foreignField": "_id",
+    "let": {},
+    "pipeline": [
+     {
+      "$project": {
+       "name": 1
+      }
+     }
+    ]
+   },
+   "totalDocsExamined": 26,
+   "totalKeysExamined": 26,
+   "collectionScans": 0,
+   "indexesUsed": [
+    "_id_"
+   ],
+   "nReturned": 26,
+   "executionTimeMillisEstimate": 62
+  },
+  {
+   "$project": {
+    "_id": true,
+    "created_at": true,
+    "status": true,
+    "total_amount": true,
+    "product_id": "$items.product_id",
+    "name": {
+     "$first": [
+      "$product.name"
+     ]
+    },
+    "quantity": "$items.quantity",
+    "unit_price": "$items.unit_price"
+   },
+   "nReturned": 26,
+   "executionTimeMillisEstimate": 62
+  }
+ ],
+ "serverInfo": {
+  "host": "0bddc693a22f",
+  "port": 27017,
+  "version": "7.0.48",
+  "gitVersion": "6937736f0539a5d4c8edb2970255b9369cb385a5"
+ }
+}

@@ -1,0 +1,32 @@
+Sort  (cost=3598.26..3598.27 rows=6 width=43) (actual time=23.134..23.177 rows=1099 loops=1)
+  Sort Key: m.price, m.id
+  Sort Method: quicksort  Memory: 118kB
+  Buffers: shared hit=12572 read=2372
+  ->  Nested Loop  (cost=2.03..3598.18 rows=6 width=43) (actual time=0.113..22.651 rows=1099 loops=1)
+        Join Filter: ((cpu.value)::text = (board.value)::text)
+        Rows Removed by Join Filter: 2473
+        Buffers: shared hit=12572 read=2372
+        ->  Index Scan using product_attributes_pkey on product_attributes cpu  (cost=0.42..8.44 rows=1 width=6) (actual time=0.051..0.053 rows=1 loops=1)
+              Index Cond: ((product_id = 1) AND ((name)::text = 'socket'::text))
+              Buffers: shared hit=4
+        ->  Nested Loop  (cost=1.61..3583.47 rows=502 width=49) (actual time=0.022..22.257 rows=3572 loops=1)
+              Buffers: shared hit=12568 read=2372
+              ->  Hash Join  (cost=1.19..1323.16 rows=3571 width=43) (actual time=0.019..7.156 rows=3572 loops=1)
+                    Hash Cond: (m.category_id = c.id)
+                    Buffers: shared hit=652
+                    ->  Seq Scan on products m  (cost=0.00..1151.00 rows=50000 width=47) (actual time=0.005..3.374 rows=50000 loops=1)
+                          Buffers: shared hit=651
+                    ->  Hash  (cost=1.18..1.18 rows=1 width=4) (actual time=0.008..0.009 rows=1 loops=1)
+                          Buckets: 1024  Batches: 1  Memory Usage: 9kB
+                          Buffers: shared hit=1
+                          ->  Seq Scan on categories c  (cost=0.00..1.18 rows=1 width=4) (actual time=0.004..0.005 rows=1 loops=1)
+                                Filter: ((name)::text = 'Motherboard'::text)
+                                Rows Removed by Filter: 13
+                                Buffers: shared hit=1
+              ->  Index Scan using product_attributes_pkey on product_attributes board  (cost=0.42..0.63 rows=1 width=10) (actual time=0.004..0.004 rows=1 loops=3572)
+                    Index Cond: ((product_id = m.id) AND ((name)::text = 'socket'::text))
+                    Buffers: shared hit=11916 read=2372
+Planning:
+  Buffers: shared hit=114 read=6
+Planning Time: 0.598 ms
+Execution Time: 23.243 ms

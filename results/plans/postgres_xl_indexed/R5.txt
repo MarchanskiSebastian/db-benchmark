@@ -1,0 +1,22 @@
+Incremental Sort  (cost=23.69..204.44 rows=23 width=79) (actual time=0.228..0.230 rows=18 loops=1)
+  Sort Key: o.created_at DESC, o.id, oi.id
+  Presorted Key: o.created_at
+  Full-sort Groups: 1  Sort Method: quicksort  Average Memory: 27kB  Peak Memory: 27kB
+  Buffers: shared hit=49 read=50
+  ->  Nested Loop  (cost=1.16..203.82 rows=23 width=79) (actual time=0.040..0.214 rows=18 loops=1)
+        Buffers: shared hit=49 read=50
+        ->  Nested Loop  (cost=0.86..196.74 rows=23 width=47) (actual time=0.032..0.130 rows=18 loops=1)
+              Buffers: shared hit=13 read=32
+              ->  Index Scan Backward using idx_orders_customer_created on orders o  (cost=0.43..40.59 rows=9 width=28) (actual time=0.017..0.034 rows=8 loops=1)
+                    Index Cond: (customer_id = 1)
+                    Buffers: shared hit=5 read=7
+              ->  Index Scan using order_items_order_id_product_id_key on order_items oi  (cost=0.43..17.29 rows=6 width=23) (actual time=0.010..0.011 rows=2 loops=8)
+                    Index Cond: (order_id = o.id)
+                    Buffers: shared hit=8 read=25
+        ->  Index Scan using products_pkey on products pr  (cost=0.29..0.31 rows=1 width=36) (actual time=0.004..0.004 rows=1 loops=18)
+              Index Cond: (id = oi.product_id)
+              Buffers: shared hit=36 read=18
+Planning:
+  Buffers: shared hit=15 read=43 dirtied=5
+Planning Time: 0.466 ms
+Execution Time: 0.254 ms

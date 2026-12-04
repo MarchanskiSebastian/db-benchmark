@@ -1,0 +1,10 @@
+engine,dataset_size,indexed,scenario_id,indexes_used
+neo4j,L,false,R2,
+neo4j,L,false,R3,
+neo4j,L,false,R4,
+neo4j,L,false,R5,
+neo4j,L,false,R6,
+neo4j,L,false,U2,
+neo4j,L,false,D2,
+neo4j,L,false,J1,
+neo4j,L,false,J2,

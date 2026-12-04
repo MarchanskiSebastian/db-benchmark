@@ -1,0 +1,11 @@
+-> Limit: 10 row(s)  (actual time=292..292 rows=10 loops=1)
+    -> Sort: sold DESC, p.id, limit input to 10 row(s) per chunk  (actual time=292..292 rows=10 loops=1)
+        -> Table scan on <temporary>  (actual time=290..291 rows=4921 loops=1)
+            -> Aggregate using temporary table  (actual time=290..290 rows=4921 loops=1)
+                -> Nested loop inner join  (cost=87123 rows=94784) (actual time=3.73..245 rows=58545 loops=1)
+                    -> Nested loop inner join  (cost=53948 rows=94784) (actual time=3.73..188 rows=58545 loops=1)
+                        -> Filter: (o.`status` <> 'cancelled')  (cost=20774 rows=41548) (actual time=3.7..53.9 rows=23432 loops=1)
+                            -> Index range scan on o using idx_orders_created over ('2026-05-31 00:00:00' <= created_at < '2026-06-30 00:00:00'), with index condition: ((o.created_at >= TIMESTAMP'2026-05-31 00:00:00') and (o.created_at < TIMESTAMP'2026-06-30 00:00:00'))  (cost=20774 rows=46164) (actual time=3.7..51.2 rows=25054 loops=1)
+                        -> Index lookup on oi using order_id (order_id=o.id)  (cost=0.57 rows=2.28) (actual time=0.00498..0.00541 rows=2.5 loops=23432)
+                    -> Single-row index lookup on p using PRIMARY (id=oi.product_id)  (cost=0.25 rows=1) (actual time=791e-6..819e-6 rows=1 loops=58545)
+

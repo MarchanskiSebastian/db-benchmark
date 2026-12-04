@@ -1,0 +1,7 @@
++ProduceResults@neo4j  id, `p.name`, `p.price`  (est 9, rows 38, db hits 0)
+  +Projection@neo4j  p.name AS `p.name`  (est 9, rows 38, db hits 38)
+    +Sort@neo4j  `p.price` ASC, id ASC  (est 9, rows 38, db hits 0)
+      +Projection@neo4j  cache[p.price] AS `p.price`, cache[p.productId] AS id  (est 9, rows 38, db hits 0)
+        +CacheProperties@neo4j  cache[p.price], cache[p.productId]  (est 9, rows 38, db hits 76)
+          +Filter@neo4j  p.memory_type = $memory_type  (est 9, rows 38, db hits 179)
+            +NodeByLabelScan@neo4j  p:GPU  (est 179, rows 179, db hits 180)

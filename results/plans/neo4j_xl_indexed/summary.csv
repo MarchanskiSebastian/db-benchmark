@@ -1,0 +1,10 @@
+engine,dataset_size,indexed,scenario_id,indexes_used
+neo4j,XL,true,R2,idx_customer_last_name
+neo4j,XL,true,R3,idx_product_price
+neo4j,XL,true,R4,idx_order_created
+neo4j,XL,true,R5,
+neo4j,XL,true,R6,
+neo4j,XL,true,U2,idx_brand_name
+neo4j,XL,true,D2,idx_customer_last_name
+neo4j,XL,true,J1,idx_gpu_memory_type
+neo4j,XL,true,J2,idx_gpu_vram

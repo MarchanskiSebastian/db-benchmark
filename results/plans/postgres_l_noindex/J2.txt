@@ -1,0 +1,20 @@
+Sort  (cost=437.18..441.35 rows=1667 width=43) (actual time=1.792..1.814 rows=298 loops=1)
+  Sort Key: p.price, p.id
+  Sort Method: quicksort  Memory: 48kB
+  Buffers: shared hit=164
+  ->  Hash Join  (cost=220.84..347.97 rows=1667 width=43) (actual time=0.705..1.644 rows=298 loops=1)
+        Hash Cond: (p.id = s.product_id)
+        Buffers: shared hit=164
+        ->  Seq Scan on products p  (cost=0.00..114.00 rows=5000 width=43) (actual time=0.006..0.430 rows=5000 loops=1)
+              Buffers: shared hit=64
+        ->  Hash  (cost=200.00..200.00 rows=1667 width=4) (actual time=0.689..0.691 rows=298 loops=1)
+              Buckets: 2048  Batches: 1  Memory Usage: 27kB
+              Buffers: shared hit=100
+              ->  Seq Scan on product_specs s  (cost=0.00..200.00 rows=1667 width=4) (actual time=0.010..0.646 rows=298 loops=1)
+                    Filter: (((specs ->> 'vram_gb'::text))::integer >= 12)
+                    Rows Removed by Filter: 4702
+                    Buffers: shared hit=100
+Planning:
+  Buffers: shared hit=20
+Planning Time: 0.205 ms
+Execution Time: 1.851 ms

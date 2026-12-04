@@ -1,0 +1,8 @@
+engine,dataset_size,index,target,seconds,size_bytes,timestamp
+neo4j,L,idx_customer_last_name,:Customer(last_name),0.2695,,2026-12-04T09:23:26
+neo4j,L,idx_product_price,:Product(price),0.0454,,2026-12-04T09:23:26
+neo4j,L,idx_category_name,:Category(name),0.0553,,2026-12-04T09:23:26
+neo4j,L,idx_brand_name,:Brand(name),0.0244,,2026-12-04T09:23:26
+neo4j,L,idx_order_created,:Order(created_at),1.3445,,2026-12-04T09:23:26
+neo4j,L,idx_gpu_memory_type,:GPU(memory_type),0.0371,,2026-12-04T09:23:26
+neo4j,L,idx_gpu_vram,:GPU(vram_gb),0.0373,,2026-12-04T09:23:26

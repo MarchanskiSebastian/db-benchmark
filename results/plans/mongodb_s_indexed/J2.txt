@@ -1,0 +1,158 @@
+{
+ "explainVersion": "1",
+ "queryPlanner": {
+  "namespace": "store.products",
+  "indexFilterSet": false,
+  "parsedQuery": {
+   "specs.vram_gb": {
+    "$gte": 12
+   }
+  },
+  "queryHash": "ABF5EE27",
+  "planCacheKey": "DAFA42DB",
+  "optimizationTimeMillis": 0,
+  "maxIndexedOrSolutionsReached": false,
+  "maxIndexedAndSolutionsReached": false,
+  "maxScansToExplodeReached": false,
+  "winningPlan": {
+   "stage": "SORT",
+   "sortPattern": {
+    "price": 1,
+    "_id": 1
+   },
+   "memLimit": 104857600,
+   "type": "simple",
+   "inputStage": {
+    "stage": "PROJECTION_SIMPLE",
+    "transformBy": {
+     "name": 1,
+     "price": 1
+    },
+    "inputStage": {
+     "stage": "FETCH",
+     "inputStage": {
+      "stage": "IXSCAN",
+      "keyPattern": {
+       "specs.vram_gb": 1
+      },
+      "indexName": "idx_specs_vram",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "specs.vram_gb": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "indexBounds": {
+       "specs.vram_gb": [
+        "[12, inf.0]"
+       ]
+      }
+     }
+    }
+   }
+  },
+  "rejectedPlans": []
+ },
+ "executionStats": {
+  "executionSuccess": true,
+  "nReturned": 33,
+  "executionTimeMillis": 0,
+  "totalKeysExamined": 33,
+  "totalDocsExamined": 33,
+  "executionStages": {
+   "stage": "SORT",
+   "nReturned": 33,
+   "executionTimeMillisEstimate": 0,
+   "works": 68,
+   "advanced": 33,
+   "needTime": 34,
+   "needYield": 0,
+   "saveState": 0,
+   "restoreState": 0,
+   "isEOF": 1,
+   "sortPattern": {
+    "price": 1,
+    "_id": 1
+   },
+   "memLimit": 104857600,
+   "type": "simple",
+   "totalDataSizeSorted": 6076,
+   "usedDisk": false,
+   "spills": 0,
+   "spilledDataStorageSize": 0,
+   "inputStage": {
+    "stage": "PROJECTION_SIMPLE",
+    "nReturned": 33,
+    "executionTimeMillisEstimate": 0,
+    "works": 34,
+    "advanced": 33,
+    "needTime": 0,
+    "needYield": 0,
+    "saveState": 0,
+    "restoreState": 0,
+    "isEOF": 1,
+    "transformBy": {
+     "name": 1,
+     "price": 1
+    },
+    "inputStage": {
+     "stage": "FETCH",
+     "nReturned": 33,
+     "executionTimeMillisEstimate": 0,
+     "works": 34,
+     "advanced": 33,
+     "needTime": 0,
+     "needYield": 0,
+     "saveState": 0,
+     "restoreState": 0,
+     "isEOF": 1,
+     "docsExamined": 33,
+     "alreadyHasObj": 0,
+     "inputStage": {
+      "stage": "IXSCAN",
+      "nReturned": 33,
+      "executionTimeMillisEstimate": 0,
+      "works": 34,
+      "advanced": 33,
+      "needTime": 0,
+      "needYield": 0,
+      "saveState": 0,
+      "restoreState": 0,
+      "isEOF": 1,
+      "keyPattern": {
+       "specs.vram_gb": 1
+      },
+      "indexName": "idx_specs_vram",
+      "isMultiKey": false,
+      "multiKeyPaths": {
+       "specs.vram_gb": []
+      },
+      "isUnique": false,
+      "isSparse": false,
+      "isPartial": false,
+      "indexVersion": 2,
+      "direction": "forward",
+      "indexBounds": {
+       "specs.vram_gb": [
+        "[12, inf.0]"
+       ]
+      },
+      "keysExamined": 33,
+      "seeks": 1,
+      "dupsTested": 0,
+      "dupsDropped": 0
+     }
+    }
+   }
+  }
+ },
+ "serverInfo": {
+  "host": "2973ba4f2ea2",
+  "port": 27017,
+  "version": "7.0.48",
+  "gitVersion": "6937736f0539a5d4c8edb2970255b9369cb385a5"
+ }
+}

@@ -1,0 +1,5 @@
+-> Limit: 20 row(s)  (cost=4.15 rows=20) (actual time=0.0918..0.0938 rows=17 loops=1)
+    -> Sort: p.price, p.id, limit input to 20 row(s) per chunk  (cost=4.15 rows=36) (actual time=0.0909..0.0918 rows=17 loops=1)
+        -> Filter: (p.price between 300 and 800)  (cost=4.15 rows=36) (actual time=0.0335..0.073 rows=17 loops=1)
+            -> Index lookup on p using category_id (category_id='2')  (cost=4.15 rows=36) (actual time=0.0177..0.0538 rows=36 loops=1)
+

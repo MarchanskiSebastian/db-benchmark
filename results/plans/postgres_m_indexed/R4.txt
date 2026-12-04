@@ -1,0 +1,49 @@
+Limit  (cost=10555.80..10555.82 rows=10 width=44) (actual time=32.111..33.171 rows=10 loops=1)
+  Buffers: shared hit=5122 read=35
+  ->  Sort  (cost=10555.80..10562.05 rows=2500 width=44) (actual time=32.111..33.169 rows=10 loops=1)
+        Sort Key: (sum(oi.quantity)) DESC, p.id
+        Sort Method: top-N heapsort  Memory: 26kB
+        Buffers: shared hit=5122 read=35
+        ->  Finalize HashAggregate  (cost=10476.77..10501.77 rows=2500 width=44) (actual time=31.696..32.933 rows=2471 loops=1)
+              Group Key: p.id
+              Batches: 1  Memory Usage: 369kB
+              Buffers: shared hit=5119 read=35
+              ->  Gather  (cost=9926.77..10451.77 rows=5000 width=44) (actual time=30.304..31.976 rows=6161 loops=1)
+                    Workers Planned: 2
+                    Workers Launched: 2
+                    Buffers: shared hit=5119 read=35
+                    ->  Partial HashAggregate  (cost=8926.77..8951.77 rows=2500 width=44) (actual time=28.245..28.438 rows=2054 loops=3)
+                          Group Key: p.id
+                          Batches: 1  Memory Usage: 369kB
+                          Buffers: shared hit=5119 read=35
+                          Worker 0:  Batches: 1  Memory Usage: 369kB
+                          Worker 1:  Batches: 1  Memory Usage: 369kB
+                          ->  Hash Join  (cost=2848.24..8866.27 rows=12100 width=40) (actual time=3.135..26.676 rows=9786 loops=3)
+                                Hash Cond: (oi.product_id = p.id)
+                                Buffers: shared hit=5119 read=35
+                                ->  Parallel Hash Join  (cost=2758.99..8745.21 rows=12100 width=8) (actual time=2.554..24.519 rows=9786 loops=3)
+                                      Hash Cond: (oi.order_id = o.id)
+                                      Buffers: shared hit=5014 read=35
+                                      ->  Parallel Seq Scan on order_items oi  (cost=0.00..5439.33 rows=208333 width=12) (actual time=0.004..9.204 rows=166667 loops=3)
+                                            Buffers: shared hit=3356
+                                      ->  Parallel Hash  (cost=2673.57..2673.57 rows=6833 width=4) (actual time=2.430..2.431 rows=3913 loops=3)
+                                            Buckets: 16384  Batches: 1  Memory Usage: 640kB
+                                            Buffers: shared hit=1658 read=35
+                                            ->  Parallel Bitmap Heap Scan on orders o  (cost=268.11..2673.57 rows=6833 width=4) (actual time=0.319..1.907 rows=3913 loops=3)
+                                                  Recheck Cond: ((created_at >= '2026-05-31 00:00:00'::timestamp without time zone) AND (created_at < '2026-06-30 00:00:00'::timestamp without time zone))
+                                                  Filter: ((status)::text <> 'cancelled'::text)
+                                                  Rows Removed by Filter: 299
+                                                  Heap Blocks: exact=1117
+                                                  Buffers: shared hit=1658 read=35
+                                                  ->  Bitmap Index Scan on idx_orders_created  (cost=0.00..265.21 rows=12479 width=0) (actual time=0.763..0.763 rows=12637 loops=1)
+                                                        Index Cond: ((created_at >= '2026-05-31 00:00:00'::timestamp without time zone) AND (created_at < '2026-06-30 00:00:00'::timestamp without time zone))
+                                                        Buffers: shared hit=3 read=35
+                                ->  Hash  (cost=58.00..58.00 rows=2500 width=36) (actual time=0.564..0.564 rows=2500 loops=3)
+                                      Buckets: 4096  Batches: 1  Memory Usage: 200kB
+                                      Buffers: shared hit=99
+                                      ->  Seq Scan on products p  (cost=0.00..58.00 rows=2500 width=36) (actual time=0.030..0.230 rows=2500 loops=3)
+                                            Buffers: shared hit=99
+Planning:
+  Buffers: shared hit=96 read=12
+Planning Time: 0.433 ms
+Execution Time: 33.205 ms

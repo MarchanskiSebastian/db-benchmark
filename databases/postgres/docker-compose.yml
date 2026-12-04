@@ -6,6 +6,8 @@ services:
     env_file: ../../.env
     # Per-statement server time for the dashboard's DB engine column.
     command: ["postgres", "-c", "shared_preload_libraries=pg_stat_statements"]
+    # Docker's default 64 MB /dev/shm is too small for parallel query workers at XL.
+    shm_size: 1g
     ports:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:

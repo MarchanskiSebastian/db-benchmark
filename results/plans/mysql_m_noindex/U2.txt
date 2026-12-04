@@ -1,0 +1,6 @@
+-> Update p (buffered)
+    -> Filter: ((p.brand_id = '5') and (p.category_id = '2'))  (cost=2.93 rows=7)
+        -> Intersect rows sorted by row ID  (cost=2.93 rows=7.88)
+            -> Index range scan on p using brand_id over (brand_id = 5)  (cost=0.00251..0.277 rows=110)
+            -> Index range scan on p using category_id over (category_id = 2)  (cost=0.00164..0.293 rows=179)
+

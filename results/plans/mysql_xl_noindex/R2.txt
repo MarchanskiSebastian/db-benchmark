@@ -1,0 +1,3 @@
+-> Filter: (customers.last_name = 'Smith')  (cost=50506 rows=49761) (actual time=0.0735..136 rows=8638 loops=1)
+    -> Table scan on customers  (cost=50506 rows=497606) (actual time=0.057..104 rows=500000 loops=1)
+

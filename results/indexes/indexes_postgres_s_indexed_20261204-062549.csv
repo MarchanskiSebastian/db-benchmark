@@ -1,0 +1,13 @@
+engine,dataset_size,index,target,seconds,size_bytes,timestamp
+postgres,S,idx_customers_last_name,"customers (last_name, created_at)",0.0019,40960,2026-12-04T06:25:49
+postgres,S,idx_products_category_price,"products (category_id, price)",0.0013,32768,2026-12-04T06:25:49
+postgres,S,idx_products_brand,products (brand_id),0.0011,16384,2026-12-04T06:25:49
+postgres,S,idx_orders_customer_created,"orders (customer_id, created_at)",0.0027,147456,2026-12-04T06:25:49
+postgres,S,idx_orders_created,orders (created_at),0.0022,106496,2026-12-04T06:25:49
+postgres,S,idx_order_items_product,order_items (product_id),0.0040,98304,2026-12-04T06:25:49
+postgres,S,idx_attributes_name_value,"product_attributes (name, value)",0.0032,49152,2026-12-04T06:25:49
+postgres,S,idx_addresses_customer,addresses (customer_id),0.0012,32768,2026-12-04T06:25:49
+postgres,S,idx_orders_address,orders (address_id),0.0022,65536,2026-12-04T06:25:49
+postgres,S,idx_inventory_supplier,inventory (supplier_id),0.0013,16384,2026-12-04T06:25:49
+postgres,S,idx_specs_gin,product_specs USING gin (specs jsonb_path_ops),0.0013,32768,2026-12-04T06:25:49
+postgres,S,idx_specs_vram,product_specs (((specs ->> 'vram_gb')::int)),0.0013,16384,2026-12-04T06:25:49

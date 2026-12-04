@@ -1,0 +1,8 @@
+-> Sort: o.created_at DESC, o.id, oi.id  (actual time=0.112..0.113 rows=12 loops=1)
+    -> Stream results  (cost=14.5 rows=17.2) (actual time=0.0318..0.103 rows=12 loops=1)
+        -> Nested loop inner join  (cost=14.5 rows=17.2) (actual time=0.0282..0.0955 rows=12 loops=1)
+            -> Nested loop inner join  (cost=8.47 rows=17.2) (actual time=0.0252..0.0509 rows=12 loops=1)
+                -> Index lookup on o using idx_orders_customer_created (customer_id=1)  (cost=2.45 rows=7) (actual time=0.0164..0.0179 rows=7 loops=1)
+                -> Index lookup on oi using order_id (order_id=o.id)  (cost=0.65 rows=2.46) (actual time=0.00405..0.00443 rows=1.71 loops=7)
+            -> Single-row index lookup on pr using PRIMARY (id=oi.product_id)  (cost=0.256 rows=1) (actual time=0.0035..0.00353 rows=1 loops=12)
+

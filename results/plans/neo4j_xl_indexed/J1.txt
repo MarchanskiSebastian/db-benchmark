@@ -1,0 +1,6 @@
++ProduceResults@neo4j  id, `p.name`, `p.price`  (est 1191, rows 814, db hits 0)
+  +Projection@neo4j  p.name AS `p.name`  (est 1191, rows 814, db hits 814)
+    +Sort@neo4j  `p.price` ASC, id ASC  (est 1191, rows 814, db hits 0)
+      +Projection@neo4j  cache[p.price] AS `p.price`, cache[p.productId] AS id  (est 1191, rows 814, db hits 0)
+        +CacheProperties@neo4j  cache[p.price], cache[p.productId]  (est 1191, rows 814, db hits 1628)
+          +NodeIndexSeek@neo4j  RANGE INDEX p:GPU(memory_type) WHERE memory_type = $memory_type  (est 1191, rows 814, db hits 815)
