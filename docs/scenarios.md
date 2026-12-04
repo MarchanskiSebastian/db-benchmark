@@ -88,5 +88,5 @@ are dated 2021-01-01 to 2026-06-30. Temp rows dated before 2020 can't collide wi
 | update one / bulk by condition / nested attribute / stock after order | U1 / U2 / U3 / U4 |
 | delete one / by condition / cascading / old records | D1 / D2 / D3 / D5 |
 
-`reviews` is not part of the 12-table schema, so the review scenarios of the earlier plan in
-`benchmark/README.md` are replaced by C4–C6 and D4/D6.
+`reviews` is not part of the 12-table schema, so the review scenarios of the earlier plan are
+replaced by C4–C6 and D4/D6.
