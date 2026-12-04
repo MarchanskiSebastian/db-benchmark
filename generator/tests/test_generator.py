@@ -161,28 +161,73 @@ def test_neo4j_compatibility_relationships(db, out):
     assert expected and actual == expected
 
 
-def test_formats_are_consistent(db, out):
-    def lines(path):
-        with open(path, encoding="utf-8") as f:
-            return sum(1 for _ in f)
+def lines(path):
+    with open(path, encoding="utf-8") as f:
+        return sum(1 for _ in f)
 
-    neo = out / "neo4j"
-    assert lines(neo / "orders.csv") == lines(neo / "placed.csv") == len(db["orders"])
-    assert lines(neo / "contains.csv") == len(db["order_items"])
-    assert lines(neo / "products.csv") == lines(neo / "belongs_to.csv") == len(db["products"])
-    with open(neo / "products_header.csv") as f:
-        header_columns = len(next(csv.reader(f)))
+
+def ndjson(path):
+    with open(path, encoding="utf-8") as f:
+        return [json.loads(line) for line in f]
+
+
+def mongo_counts(mongo, db):
+    """Rows per table as databases/mongodb/load.py entity_counts() derives them."""
+    products, customers, orders = (ndjson(mongo / f"{c}.ndjson") for c in ("products", "customers", "orders"))
+    return {
+        "customers": len(customers), "addresses": sum(len(c["addresses"]) for c in customers),
+        "categories": len(db["categories"]), "brands": len(db["brands"]),  # loaded from relational/
+        "suppliers": lines(mongo / "suppliers.ndjson"), "products": len(products),
+        "product_attributes": sum(len(p["specs"]) for p in products),
+        "inventory": sum(len(p["stock"]) for p in products),
+        "orders": len(orders), "order_items": sum(len(o["items"]) for o in orders),
+        "payments": sum(o["payment"] is not None for o in orders),
+        "shipments": sum(o["shipment"] is not None for o in orders),
+    }
+
+
+def neo4j_counts(neo):
+    """Rows per table as databases/neo4j/load.py entity_counts() derives them."""
+    with open(neo / "products_header.csv", newline="") as f:
+        header = next(csv.reader(f))
+    base = header.index(":LABEL") + 1
     with open(neo / "products.csv", newline="", encoding="utf-8") as f:
-        assert all(len(row) == header_columns for row in csv.reader(f))
+        rows = list(csv.reader(f))
+    assert all(len(row) == len(header) for row in rows)
+    files = {"customers": "customers", "addresses": "addresses", "categories": "categories", "brands": "brands",
+             "suppliers": "suppliers", "products": "products", "inventory": "stocked_by", "orders": "orders",
+             "order_items": "contains", "payments": "payments", "shipments": "shipments"}
+    counts = {table: lines(neo / f"{name}.csv") for table, name in files.items()}
+    counts["product_attributes"] = sum(cell != "" for row in rows for cell in row[base:])
+    return counts
 
-    with open(out / "mongo" / "orders.ndjson", encoding="utf-8") as f:
-        orders = [json.loads(line) for line in f]
-    assert len(orders) == len(db["orders"])
-    assert sum(len(o["items"]) for o in orders) == len(db["order_items"])
+
+def test_every_format_holds_every_row(db, out):
+    expected = {table: len(rows) for table, rows in db.items()}
+    assert mongo_counts(out / "mongo", db) == expected
+    assert neo4j_counts(out / "neo4j") == expected
+
+
+def test_neo4j_relationships_match_foreign_keys(db, out):
+    neo = out / "neo4j"
+    for name, table in (("placed", "orders"), ("ships_to", "orders"), ("has_payment", "payments"),
+                        ("has_shipment", "shipments"), ("has_address", "addresses"),
+                        ("belongs_to", "products"), ("made_by", "products")):
+        assert lines(neo / f"{name}.csv") == len(db[table]), name
+    with open(neo / "ships_to.csv", newline="") as f:
+        assert {tuple(r) for r in csv.reader(f)} == {(o["id"], o["address_id"]) for o in db["orders"]}
+
+
+def test_mongo_values_match_relational(db, out):
+    orders = ndjson(out / "mongo" / "orders.ndjson")
     totals = {o["id"]: cents(o["total_amount"]) for o in db["orders"]}
     assert all(round(o["total_amount"] * 100) == totals[str(o["_id"])] for o in orders)
-    with open(out / "mongo" / "products.ndjson", encoding="utf-8") as f:
-        assert all(json.loads(line)["specs"] for line in f)
+    assert all(set(i) == {"item_id", "product_id", "quantity", "unit_price"} for o in orders for i in o["items"])
+    suppliers = {s["_id"]: s for s in ndjson(out / "mongo" / "suppliers.ndjson")}
+    assert suppliers == {int(s["id"]): {"_id": int(s["id"]), "name": s["name"], "email": s["email"],
+                                        "country": s["country"]} for s in db["suppliers"]}
+    products = ndjson(out / "mongo" / "products.ndjson")
+    assert all(p["specs"] and all(s["supplier_id"] in suppliers for s in p["stock"]) for p in products)
 
 
 def digest(directory):

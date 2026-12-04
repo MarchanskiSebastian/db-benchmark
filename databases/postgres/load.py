@@ -63,6 +63,16 @@ def csv_rows(path):
         return sum(1 for _ in f) - 1
 
 
+def entity_counts(conn):
+    """Rows per table, the shared yardstick of benchmark/counts.py."""
+    cur = conn.cursor()
+    counts = {}
+    for table in TABLES:
+        cur.execute(f"SELECT COUNT(*) FROM {table}")
+        counts[table] = cur.fetchone()[0]
+    cur.close()
+    return counts
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--size", default="s", help="dataset size, reads data/<size>/relational")

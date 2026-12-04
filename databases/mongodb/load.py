@@ -3,10 +3,10 @@
 Usage (from repo root, container healthy):
     python databases/mongodb/load.py --size s
 
-Drops and reloads products, customers and orders from data/<size>/mongo/ (items, payment and
-shipment embedded in orders, addresses in customers, specs and stock in products), plus the
-small categories and brands reference collections from data/<size>/relational/. Only the
-default _id index exists afterwards; secondary indexes belong to the index phase.
+Drops and reloads suppliers, products, customers and orders from data/<size>/mongo/ (items,
+payment and shipment embedded in orders, addresses in customers, specs and stock in products),
+plus the small categories and brands reference collections from data/<size>/relational/. Only
+the default _id index exists afterwards; secondary indexes belong to the index phase.
 """
 
 import argparse
@@ -20,7 +20,7 @@ from pathlib import Path
 from pymongo import MongoClient
 
 ROOT = Path(__file__).resolve().parents[2]
-COLLECTIONS = ["products", "customers", "orders"]
+COLLECTIONS = ["suppliers", "products", "customers", "orders"]
 BATCH = 10_000
 
 
@@ -79,6 +79,29 @@ def csv_documents(path, fields):
 def lines(path):
     with open(path, "rb") as f:
         return sum(1 for _ in f)
+
+
+def _total(collection, expression):
+    rows = list(collection.aggregate([{"$group": {"_id": None, "n": {"$sum": expression}}}]))
+    return rows[0]["n"] if rows else 0
+
+
+def entity_counts(db):
+    """Rows each of the 12 tables would have, counted from documents and embedded arrays."""
+    return {
+        "customers": db.customers.count_documents({}),
+        "addresses": _total(db.customers, {"$size": "$addresses"}),
+        "categories": db.categories.count_documents({}),
+        "brands": db.brands.count_documents({}),
+        "suppliers": db.suppliers.count_documents({}),
+        "products": db.products.count_documents({}),
+        "product_attributes": _total(db.products, {"$size": {"$objectToArray": "$specs"}}),
+        "inventory": _total(db.products, {"$size": "$stock"}),
+        "orders": db.orders.count_documents({}),
+        "order_items": _total(db.orders, {"$size": "$items"}),
+        "payments": db.orders.count_documents({"payment": {"$type": "object"}}),
+        "shipments": db.orders.count_documents({"shipment": {"$type": "object"}}),
+    }
 
 
 def main():
