@@ -64,6 +64,35 @@ SCENARIOS = {
 '''
 
 
+INDEXES = '''
+import time
+
+MARKERS = {"idx_a": "uses idx_a"}
+STATE = []
+
+def drop(conn):
+    STATE.append("drop")
+
+def create(conn):
+    STATE.append("create")
+    return [{"name": "idx_a", "target": "t (a)", "seconds": 0.5, "size_bytes": 8192}]
+
+def explain(conn, scenario, params, analyze):
+    return f"plan analyze={analyze} uses idx_a"
+'''
+
+SEMISTRUCTURED = '''
+from collections import namedtuple
+
+Scenario = namedtuple("Scenario", "name run setup cleanup params", defaults=(None, None, {}))
+
+def prepare(conn):
+    return False
+
+SCENARIOS = {"J1": Scenario("Json", lambda conn, p: [(1,)])}
+'''
+
+
 @pytest.fixture
 def fake(tmp_path, monkeypatch):
     folder = tmp_path / "databases" / "fake"
@@ -135,3 +164,20 @@ def test_cli_exit_code(fake, capsys):
 def test_unknown_scenario(fake):
     with pytest.raises(SystemExit, match="no scenario X9"):
         runner.benchmark("fake", "s", ["X9"], out_dir=fake / "out", log=lambda *_: None)
+
+
+def test_index_phase_and_plans(fake):
+    folder = fake / "databases" / "fake"
+    (folder / "indexes.py").write_text(INDEXES)
+    (folder / "semistructured.py").write_text(SEMISTRUCTURED)
+    out = fake / "results" / "raw"
+    runner.benchmark("fake", "s", ["R1", "J1"], runs=1, warmup=0, out_dir=out, log=lambda *_: None)
+    path, failures = runner.benchmark("fake", "s", ["R1", "J1"], runs=1, warmup=0, indexed=True, out_dir=out,
+                                      plans=True, log=lambda *_: None)
+    assert failures == []
+    assert [r["operation"] for r in read_csv(path)] == ["read", "read"]
+    built, = (fake / "results" / "indexes").glob("indexes_fake_s_indexed_*.csv")
+    assert read_csv(built)[0]["size_bytes"] == "8192"
+    plans = fake / "results" / "plans" / "fake_s_indexed"
+    assert (plans / "J1.txt").read_text().startswith("plan analyze=True")
+    assert [r["indexes_used"] for r in read_csv(plans / "summary.csv")] == ["idx_a"]

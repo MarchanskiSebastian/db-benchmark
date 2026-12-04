@@ -29,7 +29,7 @@ files (exits non-zero on a mismatch) and runs `ANALYZE TABLE`.
 
 - [`schema.sql`](schema.sql) is the MySQL version of [`generator/schema.sql`](../../generator/schema.sql):
   InnoDB, `utf8mb4`, `DATETIME` for timestamps, `DECIMAL` for money, CHECK constraints enforced.
-- Only primary keys, unique keys and foreign keys. Secondary indexes come in `perf/indexes-explain`.
+- Only primary keys, unique keys and foreign keys. Secondary indexes are built by `indexes.py` in the index phase (see `docs/indexing.md`).
   InnoDB automatically indexes every foreign key column (e.g. `orders.customer_id`), so the
   "before" state here already has those indexes, unlike PostgreSQL.
 - Specs live in `product_attributes` (key/value rows). There is no JSON column, because the generator

@@ -30,7 +30,7 @@ python databases/neo4j/load.py --size s
 2. starts Neo4j and waits for Bolt,
 3. creates uniqueness constraints on the ids (`customerId`, `orderId`, `productId`, `categoryId`,
    `brandId`). Each constraint comes with an index, which is required for id lookups. All other indexes
-   come in `perf/indexes-explain`,
+   are built by `indexes.py` in the index phase,
 4. sets `Product.stock` from `data/<size>/relational/inventory.csv` (see U4 below),
 5. compares node counts per label and relationship counts per type with the CSV files (exits non-zero on a mismatch).
 
