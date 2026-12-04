@@ -31,6 +31,30 @@ Parameters only use values that exist at every size (S–XL) for `--seed 42`: pr
 a CPU (products cycle through categories), customer `1` owns address `1`, and all generated orders
 are dated 2021-01-01 to 2026-06-30. Temp rows dated before 2020 can't collide with real data.
 
+## Same data in every engine
+
+Every engine holds all 12 tables' rows and columns, so timing differences come from the
+engine and its data model, not from one engine storing less. Each model keeps its native form:
+
+| Table | MongoDB | Neo4j |
+|-------|---------|-------|
+| customers, products, orders | documents in `customers`, `products`, `orders` | `Customer`, `Product`, `Order` nodes |
+| categories, brands, suppliers | documents in `categories`, `brands`, `suppliers` | `Category`, `Brand`, `Supplier` nodes |
+| addresses | `customers.addresses[]` | `Address` nodes, `HAS_ADDRESS` from the customer, `SHIPS_TO` from orders |
+| product_attributes | `products.specs` fields | typed `Product` properties |
+| inventory | `products.stock[]` with `supplier_id` | `STOCKED_BY {warehouse, quantity, updated_at}` to `Supplier` |
+| order_items | `orders.items[]` with `product_id` | `CONTAINS {itemId, quantity, unit_price}` to `Product` |
+| payments, shipments | `orders.payment`, `orders.shipment` | `Payment`, `Shipment` nodes via `HAS_PAYMENT`, `HAS_SHIPMENT` |
+
+Rules: references to shared entities (products, suppliers) are ids, not copies, so order items
+don't carry product names and stock entries don't carry supplier names. The only redundancy is
+derived data that is native to a model: category and brand names embedded in MongoDB products
+(14 and 42 immutable lookup values), the category label on Neo4j products and `COMPATIBLE_WITH`
+relationships (computed from the `socket` / `memory_type` specs).
+
+`python -m benchmark.counts --size <size>` checks this on loaded databases: it maps every
+engine's model back to rows per table and compares them with the generator's CSVs.
+
 ## Create
 
 | ID | Name | Description | Parameters | Repeatability |

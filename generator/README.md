@@ -76,32 +76,22 @@ data/<size>/
 Specs are rows in `product_attributes.csv`.
 
 **mongo/**: Extended JSON (relaxed), one document per line, for `mongoimport`:
-- `products.ndjson`: category and brand embedded, nested `specs`, `stock` per supplier
+- `suppliers.ndjson`: one document per supplier
+- `products.ndjson`: category and brand embedded, nested `specs`, `stock` per supplier (by `supplier_id`)
 - `customers.ndjson`: embedded `addresses`
-- `orders.ndjson`: embedded `items` (with product name and category), `payment` and `shipment` (or null)
+- `orders.ndjson`: embedded `items` (by `product_id`), `payment` and `shipment` (or null)
 
 ```bash
 mongoimport --db store --collection orders --file data/s/mongo/orders.ndjson
 ```
 
-**neo4j/**: nodes `Customer`, `Order`, `Product` (+ category label, e.g. `Product;CPU`),
-`Category`, `Brand`; relationships `PLACED`, `CONTAINS` (quantity, unit_price), `BELONGS_TO`,
-`MADE_BY`, `COMPATIBLE_WITH` (`via` = socket or memory_type). Payment and shipment fields are
-properties of `Order`. Specs are typed product properties; empty cells mean no property.
-
-```bash
-neo4j-admin database import full neo4j \
-  --nodes=Customer=customers_header.csv,customers.csv \
-  --nodes=Order=orders_header.csv,orders.csv \
-  --nodes=products_header.csv,products.csv \
-  --nodes=Category=categories_header.csv,categories.csv \
-  --nodes=Brand=brands_header.csv,brands.csv \
-  --relationships=PLACED=placed_header.csv,placed.csv \
-  --relationships=CONTAINS=contains_header.csv,contains.csv \
-  --relationships=BELONGS_TO=belongs_to_header.csv,belongs_to.csv \
-  --relationships=MADE_BY=made_by_header.csv,made_by.csv \
-  --relationships=COMPATIBLE_WITH=compatible_with_header.csv,compatible_with.csv
-```
+**neo4j/**: one node or relationship per table row. Nodes `Customer`, `Address`, `Category`, `Brand`,
+`Supplier`, `Product` (+ category label, e.g. `Product;CPU`), `Order`, `Payment`, `Shipment`;
+relationships `HAS_ADDRESS`, `PLACED`, `SHIPS_TO`, `CONTAINS` (itemId, quantity, unit_price),
+`HAS_PAYMENT`, `HAS_SHIPMENT`, `BELONGS_TO`, `MADE_BY`, `STOCKED_BY` (warehouse, quantity, updated_at)
+and `COMPATIBLE_WITH` (`via` = socket or memory_type). Specs are typed product properties; empty
+cells mean no property. `databases/neo4j/load.py` builds the `neo4j-admin database import full`
+command (one `--nodes` / `--relationships` pair per file).
 
 ## Performance
 

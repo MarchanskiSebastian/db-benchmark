@@ -43,6 +43,17 @@ would skew a 3-run median. Pass `--warmup 0` to measure cold runs.
 Engine connections are set up in `CONNECT` in `benchmark/runner.py` (MySQL in autocommit mode);
 an engine that is not listed gets `load.connect()` from its own folder.
 
+## Same data in every engine
+
+```bash
+python -m benchmark.counts --size s                       # all engines
+python -m benchmark.counts --size s --engine neo4j,mongodb
+```
+
+Prints rows per table for every engine next to the generator's CSV row counts and exits 1 on a
+mismatch. Each `databases/<engine>/load.py` has an `entity_counts(conn)` that maps its model back to
+the 12 tables (see "Same data in every engine" in [`docs/scenarios.md`](../docs/scenarios.md)).
+
 ## Method
 
 - Dataset is reloaded (or restored from snapshot) before write scenarios so every run

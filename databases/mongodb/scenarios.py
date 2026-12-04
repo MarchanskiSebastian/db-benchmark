@@ -50,14 +50,13 @@ def customer_docs(first_id, count, last_name="User", created_at=NOW, tag="c", ad
 
 def order_docs(db, first_id, count, customer_id, address_id, product_ids, created_at, shipped_at=None, session=None):
     """Orders with one embedded item per product (quantity 1, current price), payment and shipment."""
-    products = {p["_id"]: p for p in db.products.find({"_id": {"$in": product_ids}},
-                                                      {"name": 1, "category.name": 1, "price": 1}, session=session)}
-    total = round(sum(products[p]["price"] for p in product_ids), 2)
+    prices = {p["_id"]: p["price"] for p in db.products.find({"_id": {"$in": product_ids}}, {"price": 1},
+                                                             session=session)}
+    total = round(sum(prices[p] for p in product_ids), 2)
     docs = []
     for o in range(first_id, first_id + count):
         items = [{"item_id": TEMP + (o - TEMP) * len(product_ids) + n, "product_id": p,
-                  "name": products[p]["name"], "category": products[p]["category"]["name"],
-                  "quantity": 1, "unit_price": products[p]["price"]}
+                  "quantity": 1, "unit_price": prices[p]}
                  for n, p in enumerate(product_ids)]
         docs.append({
             "_id": o, "customer_id": customer_id, "address_id": address_id,
@@ -79,8 +78,7 @@ def product_doc(db, product_id, category, brand, specs, stock=(), session=None):
         "_id": product_id, "sku": f"BENCH-{product_id}", "name": f"{brand} Benchmark {category}",
         "category": {"id": c["_id"], "name": c["name"]}, "brand": {"id": b["_id"], "name": b["name"]},
         "price": 699.99, "release_date": datetime(2026, 6, 1), "specs": dict(specs),
-        "stock": [{"supplier_id": s, "supplier": f"Supplier {s}", "warehouse": "Reno NV", "quantity": 10,
-                   "updated_at": NOW} for s in stock],
+        "stock": [{"supplier_id": s, "warehouse": "Reno NV", "quantity": 10, "updated_at": NOW} for s in stock],
     }
 
 
@@ -144,25 +142,34 @@ def r3(db, p):
                 .sort([("price", 1), ("_id", 1)]).limit(p["limit"]))
 
 
+def product_lookup(local_field):
+    """Order items reference products by id, so names come from a $lookup like the SQL join."""
+    return {"$lookup": {"from": "products", "localField": local_field, "foreignField": "_id", "as": "product",
+                        "pipeline": [{"$project": {"name": 1}}]}}
+
+
 def r4(db, p):
     return list(db.orders.aggregate([
         {"$match": {"created_at": {"$gte": p["from"], "$lt": p["to"]}, "status": {"$ne": "cancelled"}}},
         {"$unwind": "$items"},
-        {"$group": {"_id": "$items.product_id", "name": {"$first": "$items.name"},
-                    "sold": {"$sum": "$items.quantity"}}},
+        {"$group": {"_id": "$items.product_id", "sold": {"$sum": "$items.quantity"}}},
         {"$sort": {"sold": -1, "_id": 1}},
         {"$limit": p["limit"]},
+        product_lookup("_id"),
+        {"$project": {"name": {"$first": "$product.name"}, "sold": 1}},
     ]))
 
 
 def r5(db, p):
-    # Items with product names are embedded, so this needs no $lookup. One row per item, like SQL.
+    # One row per item, like SQL.
     return list(db.orders.aggregate([
         {"$match": {"customer_id": p["customer_id"]}},
         {"$sort": {"created_at": -1, "_id": 1}},
         {"$unwind": "$items"},
+        product_lookup("items.product_id"),
         {"$project": {"created_at": 1, "status": 1, "total_amount": 1, "product_id": "$items.product_id",
-                      "name": "$items.name", "quantity": "$items.quantity", "unit_price": "$items.unit_price"}},
+                      "name": {"$first": "$product.name"}, "quantity": "$items.quantity",
+                      "unit_price": "$items.unit_price"}},
     ]))
 
 
