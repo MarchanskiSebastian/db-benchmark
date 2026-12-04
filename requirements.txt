@@ -1,4 +1,5 @@
 pandas
+scipy
 matplotlib
 faker
 psycopg2-binary
