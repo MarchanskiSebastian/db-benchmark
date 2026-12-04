@@ -15,7 +15,7 @@ import time
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
-from ..runner import OPERATIONS, ROOT, available_engines, connect, load_engine, rollback, rows_affected
+from ..runner import OPERATIONS, ROOT, available_engines, engine_hooks, load_engine, rollback, rows_affected
 from .timing import make_probe
 
 STATIC = Path(__file__).with_name("static")
@@ -35,7 +35,8 @@ def scenario_docs():
 class Engine:
     def __init__(self, name):
         self.name = name
-        self.module = self.load = self.conn = self.probe = None
+        self.module = self.load = self.raw = self.conn = self.probe = None
+        self.hooks = engine_hooks(name)
         self.error = None
         try:
             self.module, self.load = load_engine(name)
@@ -44,19 +45,20 @@ class Engine:
 
     def ensure_connected(self):
         if self.conn is None:
-            raw = connect(self.name, self.load)
-            if hasattr(raw, "verify_connectivity"):
-                raw.verify_connectivity()
-            self.probe = make_probe(self.name, raw, self.load)
-            self.conn = self.probe.wrap(raw)
+            self.raw = self.hooks.connect(self.load)
+            if callable(getattr(type(self.raw), "verify_connectivity", None)):
+                self.raw.verify_connectivity()
+            self.probe = make_probe(self.name, self.raw, self.load)
+            self.conn = self.probe.wrap(self.raw)
 
     def disconnect(self):
-        for closeable in (self.probe, self.conn, getattr(self.conn, "client", None)):
-            try:
-                closeable.close()
-            except Exception:
-                pass
-        self.conn = self.probe = None
+        for close, target in ((lambda p: p.close(), self.probe), (self.hooks.close, self.raw)):
+            if target is not None:
+                try:
+                    close(target)
+                except Exception:
+                    pass
+        self.raw = self.conn = self.probe = None
 
     def run_once(self, sid):
         """One setup -> run -> cleanup. Only run() is inside query_ms, as in the CLI runner."""
@@ -71,7 +73,7 @@ class Engine:
             try:
                 params = scenario.setup(conn, params)
             except Exception as exc:
-                rollback(conn)
+                rollback(conn, self.hooks.rollback)
                 error = f"setup failed: {type(exc).__name__}: {exc}"
         timings["setup_ms"] = (time.perf_counter() - start) * 1000
 
@@ -82,7 +84,7 @@ class Engine:
                 rows = rows_affected(scenario.run(conn, params))
             except Exception as exc:
                 error = f"{type(exc).__name__}: {exc}"
-                rollback(conn)
+                rollback(conn, self.hooks.rollback)
             timings["query_ms"] = (time.perf_counter() - start) * 1000
             if error is None:
                 timings["db_ms"] = probe.end(conn, token)
@@ -92,7 +94,7 @@ class Engine:
             try:
                 scenario.cleanup(conn, params)
             except Exception as exc:
-                rollback(conn)
+                rollback(conn, self.hooks.rollback)
                 error = error or f"cleanup failed: {type(exc).__name__}: {exc}"
         timings["cleanup_ms"] = (time.perf_counter() - start) * 1000
         return {"ok": error is None, "error": error, "rows": rows, **timings}

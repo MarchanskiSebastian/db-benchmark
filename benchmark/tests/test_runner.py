@@ -81,8 +81,7 @@ def read_csv(path):
 
 def test_rows_and_order(fake, monkeypatch):
     conns = []
-    connect = runner.connect
-    monkeypatch.setattr(runner, "connect", lambda *a: conns.append(connect(*a)) or conns[-1])
+    monkeypatch.setitem(runner.ENGINES, "fake", runner.Engine(lambda load: conns.append(load.connect()) or conns[-1]))
     path, failures = runner.benchmark("fake", "s", ["C1", "R1"], runs=3, warmup=1, out_dir=fake / "out",
                                       check=True, log=lambda *_: None)
     assert failures == []
@@ -110,7 +109,9 @@ def test_params_are_fresh_per_run(fake):
     assert module.SCENARIOS["C1"].params == {"ids": []}
 
 
-def test_failure_is_reported_not_written(fake):
+def test_failure_is_reported_not_written(fake, monkeypatch):
+    undone = []
+    monkeypatch.setitem(runner.ENGINES, "fake", runner.Engine(lambda load: load.connect(), rollback=undone.append))
     path, failures = runner.benchmark("fake", "m", ["U1", "R1"], runs=2, warmup=0, indexed=True,
                                       out_dir=fake / "out", log=lambda *_: None)
     assert failures == ["U1"]
@@ -118,6 +119,7 @@ def test_failure_is_reported_not_written(fake):
     assert [r["scenario_id"] for r in rows] == ["R1", "R1"]
     assert {r["indexed"] for r in rows} == {"true"}
     assert "_m_indexed_" in path.name
+    assert len(undone) == 2
 
 
 def test_cli_exit_code(fake, capsys):

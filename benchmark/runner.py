@@ -10,6 +10,7 @@ import importlib.util
 import statistics
 import sys
 import time
+from collections import namedtuple
 from datetime import datetime
 from pathlib import Path
 
@@ -20,10 +21,22 @@ FIELDS = ["engine", "dataset_size", "scenario_id", "operation", "indexed", "run"
           "rows_affected", "timestamp"]
 OPERATIONS = {"C": "create", "R": "read", "U": "update", "D": "delete"}
 
-# How each engine's scenarios expect their connection. Engines not listed get load.connect().
-CONNECT = {
-    "mysql": lambda load: load.connect(autocommit=True),
-    "neo4j": lambda load: load.connect(),
+
+
+def sql_rollback(conn):
+    # psycopg2 ignores conn.rollback() in autocommit mode, so a scenario's explicit BEGIN would stay open.
+    with conn.cursor() as cur:
+        cur.execute("ROLLBACK")
+
+
+# How each engine's scenarios expect their connection, how to close it and how to undo a
+# failed run's open transaction. Engines not listed get load.connect() and .close().
+Engine = namedtuple("Engine", "connect close rollback", defaults=(lambda c: c.close(), None))
+ENGINES = {
+    "mysql": Engine(lambda load: load.connect(autocommit=True), rollback=lambda c: c.rollback()),
+    "postgres": Engine(lambda load: load.connect(autocommit=True), rollback=sql_rollback),
+    "mongodb": Engine(lambda load: load.connect(), close=lambda db: db.client.close()),
+    "neo4j": Engine(lambda load: load.connect()),
 }
 
 
@@ -53,8 +66,8 @@ def load_engine(engine):
     return module, load
 
 
-def connect(engine, load):
-    return CONNECT.get(engine, lambda l: l.connect())(load)
+def engine_hooks(engine):
+    return ENGINES.get(engine, Engine(lambda load: load.connect()))
 
 
 def rows_affected(result):
@@ -66,16 +79,16 @@ def rows_affected(result):
         return ""
 
 
-def rollback(conn):
-    """Undo a failed run's open transaction, if the connection has one (Neo4j's driver does not)."""
-    if hasattr(conn, "rollback"):
+def rollback(conn, undo):
+    """Undo a failed run's open transaction, where the engine has one to undo."""
+    if undo:
         try:
-            conn.rollback()
+            undo(conn)
         except Exception:
             pass
 
 
-def run_scenario(conn, scenario, runs, warmup=0):
+def run_scenario(conn, scenario, runs, warmup=0, undo=None):
     """Yield (run, duration_ms, result_or_exception) for each run of one scenario.
 
     Warm-up runs come first and are yielded with run <= 0, so callers can drop them.
@@ -86,7 +99,7 @@ def run_scenario(conn, scenario, runs, warmup=0):
             try:
                 params = scenario.setup(conn, params)
             except Exception as exc:
-                rollback(conn)
+                rollback(conn, undo)
                 if scenario.cleanup:  # a half-done setup may have left temp rows
                     scenario.cleanup(conn, params)
                 yield run, 0.0, RuntimeError(f"setup failed: {type(exc).__name__}: {exc}")
@@ -96,7 +109,7 @@ def run_scenario(conn, scenario, runs, warmup=0):
             result = scenario.run(conn, params)
         except Exception as exc:  # recorded as a failure, the remaining runs still go
             result = exc
-            rollback(conn)
+            rollback(conn, undo)
         duration = (time.perf_counter() - start) * 1000
         if scenario.cleanup:
             scenario.cleanup(conn, params)
@@ -124,7 +137,8 @@ def benchmark(engine, size, ids=None, runs=3, indexed=False, out_dir=ROOT / "res
     out_dir.mkdir(parents=True, exist_ok=True)
     path = output_path(out_dir, engine, size, indexed)
     failures = []
-    conn = connect(engine, load)
+    hooks = engine_hooks(engine)
+    conn = hooks.connect(load)
     try:
         before = module.fingerprint(conn) if check else None
         phase = "indexed" if indexed else "no indexes"
@@ -136,7 +150,7 @@ def benchmark(engine, size, ids=None, runs=3, indexed=False, out_dir=ROOT / "res
             for sid in ids:
                 scenario = scenarios[sid]
                 times, errors = [], []
-                for run, duration, result in run_scenario(conn, scenario, runs, warmup):
+                for run, duration, result in run_scenario(conn, scenario, runs, warmup, hooks.rollback):
                     if isinstance(result, Exception):
                         errors.append(f"run {run}: {type(result).__name__}: {result}")
                         continue
@@ -163,5 +177,5 @@ def benchmark(engine, size, ids=None, runs=3, indexed=False, out_dir=ROOT / "res
             if changed:
                 failures.append("state")
     finally:
-        conn.close()
+        hooks.close(conn)
     return path, failures
