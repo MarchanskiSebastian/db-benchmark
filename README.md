@@ -124,12 +124,16 @@ study from `results/raw` in its "Index study" section.
 
 ## Shortcut commands
 
-Optional `yarn` scripts wrap the steps above (no Node dependencies, see `package.json`; activate
-the venv first). `yarn <name>` runs size `s`; the `:m` variants run size `m`.
+Optional `yarn` scripts wrap the steps above (no Node dependencies, see `package.json`). They work
+on Windows, macOS and Linux: Python is picked automatically (`.venv`, else `python3`, `python` or
+`py`), so no activation is needed. `yarn <name>` runs size `s`; the `:m` variants run size `m`.
+
+First time: `yarn setup` (creates `.venv` and `.env`, installs the dependencies), then
+`yarn docker:dev`, `yarn generate`, `yarn load`, `yarn bench`. On Windows, `yarn matrix` needs Git Bash.
 
 | Command | Does |
 |---------|------|
-| `yarn setup` / `yarn install:py` | create `.venv` and `.env`, install Python deps |
+| `yarn setup` / `yarn install:py` | create `.venv` and `.env` and install deps / reinstall deps |
 | `yarn docker:dev` | start all four databases (or `docker:postgres`, `docker:mysql`, ...) |
 | `yarn docker:down` / `docker:reset` | stop / stop and wipe volumes |
 | `yarn generate` | generate dataset (`generate:m`, `:l`, `:xl`) |
