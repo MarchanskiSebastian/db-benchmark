@@ -122,6 +122,22 @@ All under `results/` (git-ignored, details in [`docs/indexing.md`](docs/indexing
 The dashboard keeps its live runs in the page (Download CSV to save them) and shows the saved
 study from `results/raw` in its "Index study" section.
 
+## Shortcut commands
+
+Optional `yarn` scripts wrap the steps above (no Node dependencies, see `package.json`; activate
+the venv first). `yarn <name>` runs size `s`; the `:m` variants run size `m`.
+
+| Command | Does |
+|---------|------|
+| `yarn setup` / `yarn install:py` | create `.venv` and `.env`, install Python deps |
+| `yarn docker:dev` | start all four databases (or `docker:postgres`, `docker:mysql`, ...) |
+| `yarn docker:down` / `docker:reset` | stop / stop and wipe volumes |
+| `yarn generate` | generate dataset (`generate:m`, `:l`, `:xl`) |
+| `yarn load` | load into every engine (`load:m`) |
+| `yarn bench` | whole study on one size (`bench:m`, `bench:<engine>`) |
+| `yarn matrix` | full S to XL run (`scripts/run_matrix.sh`) |
+| `yarn dashboard`, `yarn test` | web dashboard, pytest |
+
 ## Progress
 
 | Branch                         | Area                                     | Status  |
