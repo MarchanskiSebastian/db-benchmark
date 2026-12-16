@@ -51,7 +51,7 @@ db-benchmark/
 │   └── neo4j/     docker-compose + graph model
 ├── generator/     data generator
 ├── benchmark/     benchmark runner and scenarios
-├── results/       CSV results and charts (raw/ is git-ignored)
+├── results/       CSV results and charts (S-XL study committed)
 └── docs/          report and analysis
 ```
 
@@ -109,7 +109,7 @@ newest run of every engine, size and phase.
 
 ### Where the results go
 
-All under `results/` (git-ignored, details in [`docs/indexing.md`](docs/indexing.md)):
+All under `results/` (the full S-XL study is committed, details in [`docs/indexing.md`](docs/indexing.md)):
 
 | Path | Content |
 |------|---------|
